@@ -1,34 +1,46 @@
-// public/assets/js/menu.js
+/* ============================================
+   Menu — منطق صفحه منو غذاها
+   ============================================ */
 
 let allProducts = [];
 let currentCategory = 'all';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  Cart.updateBadge();
-  window.addEventListener('cart:changed', () => Cart.updateBadge());
+  // راه‌اندازی سبد خرید
+  if (typeof Cart !== 'undefined') {
+    Cart.updateBadge();
+    window.addEventListener('cart:changed', () => Cart.updateBadge());
+  }
   
   // منوی موبایل
-  document.getElementById('mobileToggle')?.addEventListener('click', function() {
-    const nav = document.getElementById('mainNav');
-    const open = nav.classList.toggle('open');
-    this.classList.toggle('open', open);
-  });
+  const toggle = document.getElementById('mobileToggle');
+  if (toggle) {
+    toggle.addEventListener('click', function() {
+      const nav = document.getElementById('mainNav');
+      const open = nav.classList.toggle('open');
+      this.classList.toggle('open', open);
+    });
+  }
 
-  // خواندن پارامتر دسته‌بندی از URL
+  // خواندن پارامتر دسته‌بندی از URL (اگر از صفحه اصلی کلیک شده باشد)
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('cat')) {
     currentCategory = urlParams.get('cat');
   }
 
+  // دریافت داده‌ها از API
   await loadMenuData();
+  
+  // فعال‌سازی دکمه‌های افزودن به سبد
   bindAddToCart();
 });
 
+/* ===== دریافت داده‌ها ===== */
 async function loadMenuData() {
   const grid = document.getElementById('menuProductsGrid');
-  const sidebar = document.getElementById('categorySidebar');
+  if (!grid) return;
   
-  // نمایش اسکلت
+  // نمایش اسکلت لودینگ
   grid.innerHTML = Array(8).fill(UI.skeletonCard()).join('');
 
   try {
@@ -40,10 +52,7 @@ async function loadMenuData() {
     if (catRes.success && prodRes.success) {
       allProducts = prodRes.data;
       
-      // رندر سایدبار دسته‌بندی‌ها
       renderSidebar(catRes.data);
-      
-      // رندر محصولات (با فیلتر دسته‌بندی)
       renderProducts();
     }
   } catch (err) {
@@ -52,11 +61,10 @@ async function loadMenuData() {
   }
 }
 
+/* ===== رندر سایدبار دسته‌بندی‌ها ===== */
 function renderSidebar(categories) {
   const sidebar = document.getElementById('categorySidebar');
-  
-  // بررسی می‌کنیم که آیا دسته‌بندی انتخاب شده در URL با UUID مطابقت دارد
-  // (چون ما در صفحه اصلی لینک را با id (UUID) می‌فرستیم)
+  if (!sidebar) return;
   
   const catItems = categories.map(c => `
     <li data-cat="${c.id}" class="${currentCategory === c.id ? 'active' : ''}">
@@ -69,7 +77,7 @@ function renderSidebar(categories) {
     ${catItems}
   `;
 
-  // اضافه کردن رویداد کلیک
+  // رویداد کلیک روی دسته‌بندی‌ها
   sidebar.querySelectorAll('li').forEach(li => {
     li.addEventListener('click', () => {
       sidebar.querySelectorAll('li').forEach(el => el.classList.remove('active'));
@@ -80,23 +88,27 @@ function renderSidebar(categories) {
   });
 }
 
+/* ===== رندر محصولات (با فیلتر) ===== */
 function renderProducts() {
   const grid = document.getElementById('menuProductsGrid');
+  if (!grid) return;
   
   let filtered = allProducts;
-  if (currentCategory !== 'all') {
-    // فیلتر بر اساس دسته‌بندی
+  
+  // فیلتر بر اساس دسته‌بندی
+  if (currentCategory !== 'all' && currentCategory) {
     filtered = allProducts.filter(p => p.category_id === currentCategory);
   }
 
-  if (!filtered.length) {
-    grid.innerHTML = UI.emptyState('🍽️', 'محصولی در این دسته‌بندی یافت نشد');
+  if (!filtered || filtered.length === 0) {
+    grid.innerHTML = UI.emptyState('🍽️', 'هیچ محصولی در این دسته‌بندی یافت نشد');
     return;
   }
 
   grid.innerHTML = filtered.map(p => UI.productCard(p)).join('');
 }
 
+/* ===== افزودن به سبد خرید ===== */
 function bindAddToCart() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action="add"]');
@@ -104,9 +116,14 @@ function bindAddToCart() {
     e.preventDefault();
 
     const id = btn.dataset.id;
+    
+    // پیدا کردن محصول از لیست واقعی
     const product = allProducts.find(p => p.id === id);
-    if (!product) return;
-
-    Cart.add(product, 1);
+    
+    if (product) {
+      Cart.add(product, 1);
+    } else {
+      UI.toast('خطا: محصول یافت نشد', 'error');
+    }
   });
 }
