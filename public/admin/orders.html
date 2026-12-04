@@ -8,12 +8,16 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    
+    /* هدر و منو */
     .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
     .admin-nav { display: flex; gap: 20px; }
-    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; transition: all 0.2s; }
     .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
     .admin-nav a.active { background: #fee2e2; color: #e63946; }
     .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+
+    /* کانتینر و جدول */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
     .page-title { margin-bottom: 20px; font-size: 1.5rem; }
     .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; }
@@ -22,6 +26,8 @@
     th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e5e7eb; }
     th { background: #f8f9fa; font-weight: 700; font-size: 0.85rem; }
     td { font-size: 0.9rem; }
+
+    /* استایل وضعیت‌ها */
     .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
     .status-pending { background: #fef3c7; color: #92400e; }
     .status-confirmed { background: #dbeafe; color: #1e40af; }
@@ -30,9 +36,19 @@
     .status-delivering { background: #fae8ff; color: #86198f; }
     .status-delivered { background: #d1fae5; color: #065f46; }
     .status-cancelled { background: #fee2e2; color: #991b1b; }
-    .btn { padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; font-size: 0.8rem; }
-    .btn-view { background: #dbeafe; color: #2563eb; }
-    .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; }
+
+    /* دکمه‌ها و سلکت */
+    .btn { padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; font-size: 0.8rem; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.8; }
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; font-size: 0.85rem; }
+
+    /* پاپ‌آپ جزئیات */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal-content { background: #fff; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 24px; position: relative; }
+    .modal-close { position: absolute; top: 15px; left: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280; }
+    .modal-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -63,18 +79,29 @@
               <th>وضعیت</th>
               <th>تاریخ</th>
               <th>تغییر وضعیت</th>
+              <th>عملیات</th>
             </tr>
           </thead>
           <tbody id="ordersTableBody">
-            <tr><td colspan="7" style="text-align:center; padding: 30px;">در حال بارگذاری...</td></tr>
+            <tr><td colspan="8" style="text-align:center; padding: 30px;">در حال بارگذاری...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </main>
 
+  <!-- پاپ‌آپ جزئیات سفارش -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h2 style="margin-bottom: 20px; color: #e63946;">جزئیات سفارش</h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ⚠️ مقادیر خود را جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -90,6 +117,7 @@
 
     document.addEventListener('DOMContentLoaded', loadOrders);
 
+    // بارگذاری لیست سفارشات
     async function loadOrders() {
       const { data, error } = await supabaseClient
         .from('orders')
@@ -100,10 +128,11 @@
       renderOrders(data);
     }
 
+    // نمایش جدول سفارشات
     function renderOrders(orders) {
       const tbody = document.getElementById('ordersTableBody');
       if (!orders.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px;">سفارشی ثبت نشده است.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 30px;">سفارشی ثبت نشده است.</td></tr>';
         return;
       }
 
@@ -122,20 +151,46 @@
               ).join('')}
             </select>
           </td>
+          <td>
+            <button class="btn btn-danger" onclick="deleteOrder('${o.id}', '${o.tracking_code}')">حذف</button>
+          </td>
         </tr>
       `).join('');
     }
 
+    // تغییر وضعیت سفارش
     window.changeStatus = async (orderId, newStatus) => {
       const { error } = await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
       if (error) { alert('خطا در تغییر وضعیت'); return; }
 
-      // ثبت تاریخچه
       await supabaseClient.from('order_status_history').insert([{ order_id: orderId, status: newStatus }]);
 
       alert('وضعیت سفارش با موفقیت تغییر کرد');
       await loadOrders();
     };
+
+    // حذف سفارش (با تاییدیه)
+    window.deleteOrder = async (orderId, trackingCode) => {
+      if (!confirm(`آیا از حذف سفارش با کد پیگیری «${trackingCode}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`)) {
+        return;
+      }
+
+      // به دلیل اینکه در دیتابیس ما برای آیتم‌های سفارش و تاریخچه، ON DELETE CASCADE تعریف کرده‌ایم،
+      // با حذف سفارش اصلی، آیتم‌ها و تاریخچه آن هم حذف می‌شوند.
+      const { error } = await supabaseClient.from('orders').delete().eq('id', orderId);
+      
+      if (error) {
+        alert('خطا در حذف سفارش: ' + error.message);
+        return;
+      }
+
+      alert('سفارش با موفقیت حذف شد.');
+      await loadOrders();
+    };
+
+    // باز و بسته کردن پاپ‌آپ (اختیاری - فعلاً استفاده نمی‌شود)
+    window.openModal = () => document.getElementById('orderModal').classList.add('show');
+    window.closeModal = () => document.getElementById('orderModal').classList.remove('show');
   </script>
 </body>
 </html>
