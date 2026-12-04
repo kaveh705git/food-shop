@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سبد خرید | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/responsive.css" />
+  <style>
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+    }
+    .cart-item {
+      display: flex;
+      gap: var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      align-items: center;
+    }
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-title { font-weight: 700; margin-bottom: 4px; }
+    .cart-item-price { font-size: 0.9rem; color: var(--color-primary); }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--color-bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .qty-btn:hover { background: var(--color-primary); color: #fff; }
+    .summary-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+      position: sticky;
+      top: 100px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+      font-size: 0.95rem;
+    }
+    .summary-row.total {
+      font-weight: 800;
+      font-size: 1.1rem;
+      border-top: 1px dashed var(--color-border);
+      padding-top: var(--space-3);
+      margin-top: var(--space-3);
+    }
+    @media (max-width: 768px) {
+      .cart-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- هدر -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
+        <span class="logo-text">فست‌فود من</span>
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <a href="/" class="nav-link">خانه</a>
+        <a href="/menu.html" class="nav-link">منوی غذاها</a>
+        <a href="/cart.html" class="nav-link active">سبد خرید</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/track.html" class="btn-track"><span>پیگیری</span></a>
+        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container section" style="padding-top: var(--space-6);">
+    <h1 class="section-title">🛒 سبد خرید شما</h1>
+    
+    <div class="cart-layout">
+      <!-- ستون سمت راست: اقلام سبد -->
+      <div>
+        <div id="cartItemsContainer"></div>
+      </div>
+
+      <!-- ستون سمت چپ: فرم اطلاعات و خلاصه -->
+      <div>
+        <div class="summary-card">
+          <h3>اطلاعات تحویل</h3>
+          
+          <form id="checkoutForm">
+            <div class="form-group">
+              <label class="form-label">نام و نام خانوادگی <span class="req">*</span></label>
+              <input type="text" class="form-input" id="customerName" required />
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">شماره تلفن همراه <span class="req">*</span></label>
+              <input type="tel" class="form-input" id="customerPhone" placeholder="09xxxxxxxxx" required />
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">آدرس دقیق <span class="req">*</span></label>
+              <textarea class="form-textarea" id="customerAddress" required></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">روش دریافت</label>
+              <select class="form-select" id="deliveryMethod">
+                <option value="delivery">ارسال با پیک</option>
+                <option value="pickup">تحویل حضوری</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">روش پرداخت</label>
+              <select class="form-select" id="paymentMethod">
+                <option value="cash">پرداخت نقدی هنگام تحویل</option>
+                <option value="pos">پرداخت با کارت‌خوان هنگام تحویل</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">توضیحات اضافی</label>
+              <textarea class="form-textarea" id="customerNote" placeholder="مثلاً: بدون پیاز"></textarea>
+            </div>
+          </form>
+
+          <hr style="margin: var(--space-4) 0; border: none; border-top: 1px dashed var(--color-border);" />
+
+          <div class="summary-row">
+            <span>جمع اقلام</span>
+            <strong id="subtotalText">۰ تومان</strong>
+          </div>
+          <div class="summary-row">
+            <span>هزینه ارسال</span>
+            <strong id="deliveryFeeText">۰ تومان</strong>
+          </div>
+          <div class="summary-row total">
+            <span>مبلغ قابل پرداخت</span>
+            <strong id="totalText">۰ تومان</strong>
+          </div>
+
+          <button class="btn btn-primary btn-lg" id="submitOrderBtn" style="width: 100%; margin-top: var(--space-4);">
+            ثبت نهایی سفارش
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/cart.js"></script>
+  <script src="/assets/js/checkout.js"></script>
+  <script>
+    document.getElementById('mobileToggle')?.addEventListener('click', function() {
+      const nav = document.getElementById('mainNav');
+      const open = nav.classList.toggle('open');
+      this.classList.toggle('open', open);
+    });
+  </script>
+</body>
+</html>
