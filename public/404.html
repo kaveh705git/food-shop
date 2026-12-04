@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحه یافت نشد | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <style>
+    .notfound {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: var(--grad-hero);
+    }
+    .nf-code {
+      font-size: clamp(5rem, 20vw, 12rem);
+      font-weight: 900;
+      line-height: 1;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nf-title { font-size: 1.5rem; margin: 16px 0 8px; }
+    .nf-desc { color: var(--color-text-muted); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <main class="notfound">
+    <div>
+      <div class="nf-code">404</div>
+      <h1 class="nf-title">صفحه‌ای که دنبالش بودید پیدا نشد!</h1>
+      <p class="nf-desc">ممکن است آدرس را اشتباه وارد کرده باشید یا صفحه حذف شده باشد.</p>
+      <a href="/" class="btn btn-primary btn-lg">🏠 بازگشت به صفحه اصلی</a>
+    </div>
+  </main>
+</body>
+</html>

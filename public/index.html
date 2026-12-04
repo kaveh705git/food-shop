@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e63946" />
+  <meta name="description" content="فروشگاه غذای آماده و ساندویچی — سفارش آنلاین غذا با ارسال سریع" />
+  <title>فست‌فود من | غذای آماده و ساندویچی</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/responsive.css" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg" />
+</head>
+<body>
+
+  <!-- ===== هدر ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="صفحه اصلی">
+        <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
+        <span class="logo-text">فست‌فود من</span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="منوی اصلی">
+        <a href="/" class="nav-link active">خانه</a>
+        <a href="/menu.html" class="nav-link">منوی غذاها</a>
+        <a href="/about.html" class="nav-link">درباره ما</a>
+        <a href="/contact.html" class="nav-link">تماس با ما</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/track.html" class="btn-track" title="پیگیری سفارش">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span>پیگیری</span>
+        </a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="باز کردن منو" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== بنر اصلی ===== -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <span class="hero-badge">🔥 تازه، داغ و سریع</span>
+        <h1 class="hero-title">طعم واقعی <span class="text-accent">غذای خانگی</span> در خانه شما</h1>
+        <p class="hero-desc">
+          سفارش آنلاین انواع ساندویچ، همبرگر، پیتزا و غذاهای ایرانی.
+          آماده‌سازی با مواد تازه و ارسال سریع در کمترین زمان.
+        </p>
+        <div class="hero-actions">
+          <a href="/menu.html" class="btn btn-primary btn-lg">
+            🍔 مشاهده منوی کامل
+          </a>
+          <a href="tel:+989121234567" class="btn btn-outline btn-lg">
+            📞 تماس با ما
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>+۱۵۰</strong><span>غذای متنوع</span></div>
+          <div class="stat"><strong>۳۰ دقیقه</strong><span>ارسال سریع</span></div>
+          <div class="stat"><strong>+۵۰۰۰</strong><span>مشتری راضی</span></div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="/assets/img/hero.webp" alt="غذای خوشمزه" width="600" height="500" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== معرفی کوتاه ===== -->
+  <section class="about-brief">
+    <div class="container about-grid">
+      <div class="about-card">
+        <div class="about-icon">👨‍🍳</div>
+        <h3>آشپزهای حرفه‌ای</h3>
+        <p>با سال‌ها تجربه در تهیه بهترین غذاها</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🚀</div>
+        <h3>ارسال سریع</h3>
+        <p>تحویل در کمتر از ۳۰ دقیقه در محدوده شهر</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🥗</div>
+        <h3>مواد تازه</h3>
+        <p>استفاده از مواد اولیه درجه یک و تازه</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">💳</div>
+        <h3>پرداخت آسان</h3>
+        <p>پرداخت نقدی، کارت‌خوان یا آنلاین</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== دسته‌بندی‌ها ===== -->
+  <section class="section" id="categoriesSection">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">دسته‌بندی محصولات</h2>
+        <p class="section-sub">از میان دسته‌بندی‌های زیر انتخاب کنید</p>
+      </div>
+      <div class="categories-grid" id="categoriesGrid">
+        <!-- پر می‌شود با JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== پرفروش‌ها ===== -->
+  <section class="section section-alt" id="bestsellersSection">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">🔥 پرفروش‌ترین‌ها</h2>
+        <p class="section-sub">محبوب‌ترین انتخاب‌های مشتریان ما</p>
+      </div>
+      <div class="products-grid" id="bestsellersGrid">
+        <!-- پر می‌شود با JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ویژه و تخفیف‌دار ===== -->
+  <section class="section" id="specialSection">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">⭐ پیشنهاد ویژه</h2>
+        <p class="section-sub">تخفیف‌های ویژه امروز</p>
+      </div>
+      <div class="products-grid" id="specialGrid">
+        <!-- پر می‌شود با JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== جدیدترین‌ها ===== -->
+  <section class="section section-alt" id="newestSection">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">🆕 جدیدترین محصولات</h2>
+        <p class="section-sub">تازه‌ترین‌های منوی ما</p>
+      </div>
+      <div class="products-grid" id="newestGrid">
+        <!-- پر می‌شود با JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA منوی کامل ===== -->
+  <section class="cta-banner">
+    <div class="container cta-inner">
+      <h2>گرسنه‌ای؟ همین حالا سفارش بده!</h2>
+      <p>منوی کامل غذاها را ببین و غذای مورد علاقه‌ات را انتخاب کن</p>
+      <a href="/menu.html" class="btn btn-primary btn-lg">🍽️ مشاهده منوی کامل</a>
+    </div>
+  </section>
+
+  <!-- ===== تماس و ساعات کاری ===== -->
+  <section class="contact-info section" id="contactSection">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">با ما در ارتباط باشید</h2>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <h4>تلفن</h4>
+          <a href="tel:+989121234567" dir="ltr">۰۹۱۲ ۱۲۳ ۴۵۶۷</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📍</div>
+          <h4>آدرس</h4>
+          <p>تهران، خیابان ولیعصر، پلاک ۱۲۳</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">🕐</div>
+          <h4>ساعات کاری</h4>
+          <p>هر روز از ۱۱:۰۰ تا ۲۳:۰۰</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">💬</div>
+          <h4>پشتیبانی</h4>
+          <a href="https://wa.me/989121234567" target="_blank" rel="noopener">واتس‌اپ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== فوتر ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <div class="logo">
+          <img src="/assets/img/logo.svg" alt="لوگو" width="36" height="36" />
+          <span class="logo-text">فست‌فود من</span>
+        </div>
+        <p class="footer-desc">فروشگاه غذای آماده و ساندویچی با بهترین کیفیت و سریع‌ترین ارسال.</p>
+      </div>
+      <div class="footer-col">
+        <h4>لینک‌های سریع</h4>
+        <ul>
+          <li><a href="/">خانه</a></li>
+          <li><a href="/menu.html">منوی غذاها</a></li>
+          <li><a href="/about.html">درباره ما</a></li>
+          <li><a href="/contact.html">تماس با ما</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>خدمات مشتریان</h4>
+        <ul>
+          <li><a href="/track.html">پیگیری سفارش</a></li>
+          <li><a href="/contact.html">پشتیبانی</a></li>
+          <li><a href="/about.html">قوانین و مقررات</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>تماس سریع</h4>
+        <p dir="ltr">📞 0912 123 4567</p>
+        <p>📍 تهران، ولیعصر</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> فست‌فود من — تمامی حقوق محفوظ است.</p>
+    </div>
+  </footer>
+
+  <!-- ===== دکمه شناور سبد خرید ===== -->
+  <a href="/cart.html" class="floating-cart" id="floatingCart" aria-label="سبد خرید">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+    </svg>
+    <span class="cart-badge" id="cartBadge">0</span>
+  </a>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/cart.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
