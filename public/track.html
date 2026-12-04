@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <style>
+    /* ============================================
+       استایل اختصاصی صفحه پیگیری
+       ============================================ */
     .track-container {
       max-width: 600px;
       margin: 40px auto;
@@ -19,9 +22,18 @@
       padding: 30px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
-    .track-card h2 { text-align: center; margin-bottom: 25px; color: #e63946; }
+    .track-card h2 { 
+      text-align: center; 
+      margin-bottom: 25px; 
+      color: #e63946; 
+    }
     .form-group { margin-bottom: 20px; }
-    .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+    .form-label { 
+      display: block; 
+      font-weight: 700; 
+      margin-bottom: 8px; 
+      font-size: 0.9rem; 
+    }
     .form-input {
       width: 100%;
       padding: 14px;
@@ -29,8 +41,12 @@
       border-radius: 10px;
       font-family: inherit;
       font-size: 1rem;
+      transition: border-color 0.2s;
     }
-    .form-input:focus { outline: none; border-color: #e63946; }
+    .form-input:focus { 
+      outline: none; 
+      border-color: #e63946; 
+    }
     .btn-submit {
       width: 100%;
       padding: 14px;
@@ -42,8 +58,10 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
+      transition: opacity 0.2s;
     }
-    .btn-submit:disabled { opacity: 0.6; }
+    .btn-submit:hover { opacity: 0.9; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* نتیجه پیگیری */
     .result-card {
@@ -53,8 +71,14 @@
       border-radius: 16px;
       padding: 30px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .result-card.show { display: block; }
+    
     .status-badge {
       display: inline-block;
       padding: 6px 16px;
@@ -77,14 +101,18 @@
       padding: 10px 0;
       border-bottom: 1px dashed #e5e7eb;
       font-size: 0.95rem;
+      flex-wrap: wrap;
+      gap: 5px;
     }
     .order-info-row:last-child { border-bottom: none; }
+    
     .order-item {
       display: flex;
       justify-content: space-between;
       padding: 8px 0;
       font-size: 0.9rem;
     }
+    
     .timeline { margin-top: 20px; }
     .timeline-step {
       display: flex;
@@ -104,22 +132,44 @@
     .timeline-step.done .timeline-dot { background: #10b981; }
     .timeline-text { font-size: 0.9rem; }
     .timeline-time { font-size: 0.75rem; color: #9ca3af; }
+
+    /* ============================================
+       ریسپانسیو (موبایل)
+       ============================================ */
+    @media (max-width: 768px) {
+      .track-container {
+        margin: 20px auto;
+        padding: 0 15px;
+      }
+      .track-card, .result-card {
+        padding: 20px;
+        border-radius: 12px;
+      }
+      .track-card h2 { font-size: 1.2rem; }
+      .form-input { font-size: 16px; } /* جلوگیری از زوم iOS */
+      .order-info-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .order-info-row strong { color: #e63946; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- هدر -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo">
         <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
         <span class="logo-text">فست‌فود من</span>
       </a>
-      <nav class="main-nav">
+      <nav class="main-nav" id="mainNav">
         <a href="/" class="nav-link">خانه</a>
         <a href="/menu.html" class="nav-link">منوی غذاها</a>
         <a href="/cart.html" class="nav-link">سبد خرید</a>
         <a href="/track.html" class="nav-link active">پیگیری سفارش</a>
       </nav>
+      <div class="header-actions">
+        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+      </div>
     </div>
   </header>
 
@@ -145,11 +195,18 @@
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/api.js"></script>
   <script>
-    // پر کردن خودکار کد پیگیری از URL (اگر از صفحه سبد خرید آمده باشد)
+    // پر کردن خودکار کد پیگیری از URL
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('code')) {
       document.getElementById('trackingCode').value = urlParams.get('code');
     }
+
+    // منوی موبایل
+    document.getElementById('mobileToggle')?.addEventListener('click', function() {
+      const nav = document.getElementById('mainNav');
+      const open = nav.classList.toggle('open');
+      this.classList.toggle('open', open);
+    });
 
     document.getElementById('trackForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -168,6 +225,10 @@
         if (res.success) {
           renderResult(res.data);
           resultCard.classList.add('show');
+          // اسکرول نرم به سمت نتیجه
+          setTimeout(() => {
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
         } else {
           alert(res.message || 'سفارشی یافت نشد');
         }
