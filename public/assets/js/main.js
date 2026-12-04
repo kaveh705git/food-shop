@@ -117,16 +117,32 @@ function fillGrid(id, products) {
 }
 
 /* ===== Add to cart ===== */
+
+/* ===== افزودن به سبد خرید ===== */
 function bindAddToCart() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action="add"]');
     if (!btn) return;
     e.preventDefault();
 
-    const id = Number(btn.dataset.id);
-    const product = MOCK_PRODUCTS.find(p => p.id === id);
-    if (!product) return;
-
-    Cart.add(product, 1);
+    // شناسه محصول را از دکمه می‌خوانیم
+    const id = btn.dataset.id;
+    
+    // پیدا کردن محصول از لیست محصولاتی که از API گرفتیم
+    // نکته: ما باید محصولات را در یک متغیر سراسری ذخیره کرده باشیم
+    // در کد main.js، ما قبلاً MOCK_PRODUCTS داشتیم. حالا باید از allProducts استفاده کنیم.
+    // اما چون main.js محصولات را در تابع loadHomePageData می‌گیرد، باید آن‌ها را جایی ذخیره کنیم.
+    
+    // راه حل ساده: ما در تابع loadHomePageData یک متغیر سراسری به نام globalProducts می‌سازیم.
+    if (window.globalProducts) {
+      const product = window.globalProducts.find(p => p.id === id);
+      if (product) {
+        Cart.add(product, 1);
+      } else {
+        UI.toast('محصول یافت نشد', 'error');
+      }
+    } else {
+        UI.toast('خطا: محصولات لود نشده‌اند', 'error');
+    }
   });
 }
