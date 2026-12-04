@@ -99,13 +99,16 @@
     </form>
   </div>
 
+  <!-- کتابخانه Supabase را فقط یک بار لود می‌کنیم -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <script>
     // ⚠️ این مقادیر را از تنظیمات پروژه Supabase خود بردارید (Settings > API)
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co'; 
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // استفاده از نام متغیر متفاوت برای جلوگیری از تداخل
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -118,7 +121,7 @@
       btn.textContent = 'در حال ورود...';
       errorMsg.style.display = 'none';
 
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
       if (error) {
         errorMsg.textContent = 'ایمیل یا رمز عبور اشتباه است.';
