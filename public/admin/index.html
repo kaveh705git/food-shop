@@ -9,45 +9,76 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
     
-    /* هدر و منو */
-    .admin-header { 
-      background: #fff; 
-      border-bottom: 1px solid #e5e7eb; 
-      padding: 16px 24px; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
+    /* ===== هدر ===== */
+    .admin-header {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .admin-nav { display: flex; gap: 20px; }
-    .admin-nav a { 
-      text-decoration: none; 
-      color: #6b7280; 
-      font-weight: 600; 
-      padding: 8px 12px; 
-      border-radius: 8px; 
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .admin-title {
+      font-weight: 800;
+      color: #e63946;
+      font-size: 1.1rem;
+    }
+    .btn-logout {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* ===== منوی ناوبری (دسکتاپ) ===== */
+    .admin-nav {
+      display: flex;
+      gap: 10px;
+    }
+    .admin-nav a {
+      text-decoration: none;
+      color: #6b7280;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
       transition: all 0.2s;
+      font-size: 0.9rem;
     }
     .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
     .admin-nav a.active { background: #fee2e2; color: #e63946; }
-    .btn-logout { 
-      background: #fee2e2; 
-      color: #dc2626; 
-      border: none; 
-      padding: 8px 16px; 
-      border-radius: 8px; 
-      font-family: inherit; 
-      font-weight: 700; 
-      cursor: pointer; 
+
+    /* ===== دکمه منوی موبایل ===== */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #1a1a1a;
+      padding: 5px;
     }
 
-    /* کانتینر اصلی */
+    /* ===== کانتینر اصلی ===== */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
     .page-title { margin-bottom: 25px; font-size: 1.5rem; }
 
-    /* کارت‌های آمار */
+    /* ===== کارت‌های آمار ===== */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 20px;
       margin-bottom: 30px;
     }
@@ -62,8 +93,8 @@
     }
     .stat-card .label { font-size: 0.9rem; color: #6b7280; font-weight: 600; }
     .stat-card .value { font-size: 2rem; font-weight: 800; color: #e63946; }
-    
-    /* بخش خوش‌آمدگویی */
+
+    /* ===== بخش خوش‌آمدگویی ===== */
     .welcome-box {
       background: #fff;
       border-radius: 12px;
@@ -75,69 +106,56 @@
     .welcome-box p { color: #6b7280; }
     .welcome-box .icon { font-size: 3rem; margin-bottom: 15px; }
 
-    @media (max-width: 768px) {
-      .admin-nav { display: none; } /* در موبایل منو مخفی می‌شود (بعداً همبرگری اضافه می‌کنیم) */
-    }
-
-        /* ============================================
-       منوی موبایل برای پنل مدیریت
+    /* ============================================
+       ریسپانسیو (موبایل و تبلت)
        ============================================ */
-    .mobile-menu-btn {
-      display: none; /* در دسکتاپ مخفی است */
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: #1a1a1a;
-    }
-
-    @media (max-width: 768px) {
+    @media (max-width: 992px) {
+      .admin-nav { display: none; } /* مخفی کردن منو در حالت عادی */
       .mobile-menu-btn { display: block; }
       
-      .admin-nav {
-        display: none; /* مخفی کردن منوی اصلی در موبایل */
+      /* منوی موبایل */
+      .admin-nav.show {
+        display: flex;
+        flex-direction: column;
         position: absolute;
-        top: 60px;
+        top: 100%;
         right: 0;
         left: 0;
         background: #fff;
-        flex-direction: column;
-        padding: 10px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        padding: 15px;
+        box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        border-top: 1px solid #e5e7eb;
         z-index: 100;
-        gap: 5px;
+        gap: 8px;
       }
-      .admin-nav.show { display: flex; }
-      
-      .admin-nav a {
-        padding: 12px;
-        border-radius: 8px;
+      .admin-nav.show a {
         text-align: center;
+        padding: 12px;
+        width: 100%;
       }
-      
-      .admin-header {
-        position: relative;
-      }
+    }
+
+    @media (max-width: 600px) {
+      .admin-header { padding: 12px 16px; }
+      .stat-card { padding: 16px; }
+      .stat-card .value { font-size: 1.5rem; }
+      .welcome-box { padding: 25px 15px; }
     }
   </style>
 </head>
 <body>
 
   <header class="admin-header">
-    <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
-    
-    <!-- منوی ناوبری کامل -->
-      <header class="admin-header">
-    <div style="display: flex; align-items: center; gap: 15px;">
+    <div class="header-left">
       <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
-      <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
+      <div class="admin-title">فست‌فود من | مدیریت</div>
     </div>
     
     <nav class="admin-nav" id="adminNav">
-      <a href="/admin/index.html" class="...">داشبورد</a>
-      <a href="/admin/products.html" class="...">محصولات</a>
-      <a href="/admin/orders.html" class="...">سفارشات</a>
-      <a href="/admin/settings.html" class="...">تنظیمات</a>
+      <a href="/admin/index.html" class="active">داشبورد</a>
+      <a href="/admin/products.html">محصولات</a>
+      <a href="/admin/orders.html">سفارشات</a>
+      <a href="/admin/settings.html">تنظیمات</a>
     </nav>
     
     <button class="btn-logout" onclick="logout()">خروج</button>
@@ -146,7 +164,6 @@
   <main class="admin-container">
     <h1 class="page-title">داشبورد مدیریت</h1>
 
-    <!-- کارت‌های آمار -->
     <div class="stats-grid">
       <div class="stat-card">
         <span class="label">تعداد کل سفارشات</span>
@@ -166,7 +183,6 @@
       </div>
     </div>
 
-    <!-- بخش خوش‌آمدگویی -->
     <div class="welcome-box">
       <div class="icon">👋</div>
       <h2>به پنل مدیریت خوش آمدید</h2>
@@ -181,7 +197,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // بررسی لاگین
     const token = localStorage.getItem('admin_token');
     if (!token) window.location.href = '/admin/login.html';
 
@@ -190,47 +205,30 @@
       window.location.href = '/admin/login.html';
     }
 
-    // بارگذاری آمار واقعی از دیتابیس
+    // تابع باز و بسته کردن منوی موبایل
+    function toggleMobileMenu() {
+      document.getElementById('adminNav').classList.toggle('show');
+    }
+
+    // بارگذاری آمار
     document.addEventListener('DOMContentLoaded', async () => {
       try {
-        // ۱. تعداد کل سفارشات
-        const { count: totalOrders } = await supabaseClient
-          .from('orders')
-          .select('*', { count: 'exact', head: true });
-        
-        // ۲. سفارشات در انتظار
-        const { count: pendingOrders } = await supabaseClient
-          .from('orders')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'pending');
+        const { count: totalOrders } = await supabaseClient.from('orders').select('*', { count: 'exact', head: true });
+        const { count: pendingOrders } = await supabaseClient.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+        const { count: totalProducts } = await supabaseClient.from('products').select('*', { count: 'exact', head: true });
 
-        // ۳. تعداد محصولات
-        const { count: totalProducts } = await supabaseClient
-          .from('products')
-          .select('*', { count: 'exact', head: true });
-
-        // ۴. فروش امروز (مجموع مبلغ سفارشات امروز)
         const today = new Date().toISOString().split('T')[0];
-        const { data: todayOrders } = await supabaseClient
-          .from('orders')
-          .select('total_amount')
-          .gte('created_at', today);
-        
+        const { data: todayOrders } = await supabaseClient.from('orders').select('total_amount').gte('created_at', today);
         const todaySales = todayOrders?.reduce((sum, o) => sum + Number(o.total_amount), 0) || 0;
 
-        // نمایش در کارت‌ها
         document.getElementById('totalOrders').textContent = totalOrders || 0;
         document.getElementById('pendingOrders').textContent = pendingOrders || 0;
         document.getElementById('totalProducts').textContent = totalProducts || 0;
         document.getElementById('todaySales').textContent = todaySales.toLocaleString('fa-IR');
       } catch (err) {
         console.error(err);
-        alert('خطا در بارگذاری آمار. لطفاً کنسول مرورگر را بررسی کنید.');
       }
     });
-    function toggleMobileMenu() {
-  document.getElementById('adminNav').classList.toggle('show');
-}
   </script>
 </body>
 </html>
