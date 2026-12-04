@@ -78,6 +78,47 @@
     @media (max-width: 768px) {
       .admin-nav { display: none; } /* در موبایل منو مخفی می‌شود (بعداً همبرگری اضافه می‌کنیم) */
     }
+
+        /* ============================================
+       منوی موبایل برای پنل مدیریت
+       ============================================ */
+    .mobile-menu-btn {
+      display: none; /* در دسکتاپ مخفی است */
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #1a1a1a;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-btn { display: block; }
+      
+      .admin-nav {
+        display: none; /* مخفی کردن منوی اصلی در موبایل */
+        position: absolute;
+        top: 60px;
+        right: 0;
+        left: 0;
+        background: #fff;
+        flex-direction: column;
+        padding: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        z-index: 100;
+        gap: 5px;
+      }
+      .admin-nav.show { display: flex; }
+      
+      .admin-nav a {
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      
+      .admin-header {
+        position: relative;
+      }
+    }
   </style>
 </head>
 <body>
@@ -86,11 +127,17 @@
     <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
     
     <!-- منوی ناوبری کامل -->
-    <nav class="admin-nav">
-      <a href="/admin/index.html" class="active">داشبورد</a>
-      <a href="/admin/products.html">محصولات</a>
-      <a href="/admin/orders.html">سفارشات</a>
-      <a href="/admin/settings.html">تنظیمات</a>
+      <header class="admin-header">
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+      <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
+    </div>
+    
+    <nav class="admin-nav" id="adminNav">
+      <a href="/admin/index.html" class="...">داشبورد</a>
+      <a href="/admin/products.html" class="...">محصولات</a>
+      <a href="/admin/orders.html" class="...">سفارشات</a>
+      <a href="/admin/settings.html" class="...">تنظیمات</a>
     </nav>
     
     <button class="btn-logout" onclick="logout()">خروج</button>
