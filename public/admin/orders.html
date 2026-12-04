@@ -10,12 +10,15 @@
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
     
     /* هدر و منو */
-    .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .admin-nav { display: flex; gap: 20px; }
-    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; transition: all 0.2s; }
+    .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: relative; flex-wrap: wrap; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 15px; }
+    .admin-title { font-weight: 800; color: #e63946; font-size: 1.1rem; }
+    .admin-nav { display: flex; gap: 10px; }
+    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; font-size: 0.9rem; }
     .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
     .admin-nav a.active { background: #fee2e2; color: #e63946; }
-    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #1a1a1a; padding: 5px; }
 
     /* کانتینر و جدول */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
@@ -43,19 +46,30 @@
     .btn-danger { background: #fee2e2; color: #dc2626; }
     .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; font-size: 0.85rem; }
 
-    /* پاپ‌آپ جزئیات */
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
-    .modal-overlay.show { display: flex; }
-    .modal-content { background: #fff; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 24px; position: relative; }
-    .modal-close { position: absolute; top: 15px; left: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280; }
-    .modal-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: 0.9rem; }
+    /* ============================================
+       ریسپانسیو (موبایل و تبلت)
+       ============================================ */
+    @media (max-width: 992px) {
+      .admin-nav { display: none; }
+      .mobile-menu-btn { display: block; }
+      .admin-nav.show { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; background: #fff; padding: 15px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-top: 1px solid #e5e7eb; z-index: 100; gap: 8px; }
+      .admin-nav.show a { text-align: center; padding: 12px; width: 100%; }
+    }
+    @media (max-width: 768px) {
+      .admin-container { padding: 0 10px; }
+      .card { padding: 15px; }
+      th, td { padding: 8px; font-size: 0.8rem; }
+    }
   </style>
 </head>
 <body>
 
   <header class="admin-header">
-    <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
-    <nav class="admin-nav">
+    <div class="header-left">
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+      <div class="admin-title">فست‌فود من | مدیریت</div>
+    </div>
+    <nav class="admin-nav" id="adminNav">
       <a href="/admin/index.html">داشبورد</a>
       <a href="/admin/products.html">محصولات</a>
       <a href="/admin/orders.html" class="active">سفارشات</a>
@@ -90,18 +104,8 @@
     </div>
   </main>
 
-  <!-- پاپ‌آپ جزئیات سفارش -->
-  <div class="modal-overlay" id="orderModal">
-    <div class="modal-content">
-      <button class="modal-close" onclick="closeModal()">×</button>
-      <h2 style="margin-bottom: 20px; color: #e63946;">جزئیات سفارش</h2>
-      <div id="modalBody"></div>
-    </div>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ⚠️ مقادیر خود را جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -109,6 +113,7 @@
     const token = localStorage.getItem('admin_token');
     if (!token) window.location.href = '/admin/login.html';
     function logout() { localStorage.removeItem('admin_token'); window.location.href = '/admin/login.html'; }
+    function toggleMobileMenu() { document.getElementById('adminNav').classList.toggle('show'); }
 
     const statusLabels = {
       pending: 'ثبت شده', confirmed: 'تأیید شده', preparing: 'در حال آماده‌سازی',
@@ -117,7 +122,6 @@
 
     document.addEventListener('DOMContentLoaded', loadOrders);
 
-    // بارگذاری لیست سفارشات
     async function loadOrders() {
       const { data, error } = await supabaseClient
         .from('orders')
@@ -128,7 +132,6 @@
       renderOrders(data);
     }
 
-    // نمایش جدول سفارشات
     function renderOrders(orders) {
       const tbody = document.getElementById('ordersTableBody');
       if (!orders.length) {
@@ -158,39 +161,21 @@
       `).join('');
     }
 
-    // تغییر وضعیت سفارش
     window.changeStatus = async (orderId, newStatus) => {
       const { error } = await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
       if (error) { alert('خطا در تغییر وضعیت'); return; }
-
       await supabaseClient.from('order_status_history').insert([{ order_id: orderId, status: newStatus }]);
-
-      alert('وضعیت سفارش با موفقیت تغییر کرد');
+      alert('وضعیت سفارش تغییر کرد');
       await loadOrders();
     };
 
-    // حذف سفارش (با تاییدیه)
     window.deleteOrder = async (orderId, trackingCode) => {
-      if (!confirm(`آیا از حذف سفارش با کد پیگیری «${trackingCode}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`)) {
-        return;
-      }
-
-      // به دلیل اینکه در دیتابیس ما برای آیتم‌های سفارش و تاریخچه، ON DELETE CASCADE تعریف کرده‌ایم،
-      // با حذف سفارش اصلی، آیتم‌ها و تاریخچه آن هم حذف می‌شوند.
+      if (!confirm(`آیا از حذف سفارش «${trackingCode}» مطمئن هستید؟`)) return;
       const { error } = await supabaseClient.from('orders').delete().eq('id', orderId);
-      
-      if (error) {
-        alert('خطا در حذف سفارش: ' + error.message);
-        return;
-      }
-
-      alert('سفارش با موفقیت حذف شد.');
+      if (error) { alert('خطا در حذف سفارش: ' + error.message); return; }
+      alert('سفارش حذف شد.');
       await loadOrders();
     };
-
-    // باز و بسته کردن پاپ‌آپ (اختیاری - فعلاً استفاده نمی‌شود)
-    window.openModal = () => document.getElementById('orderModal').classList.add('show');
-    window.closeModal = () => document.getElementById('orderModal').classList.remove('show');
   </script>
 </body>
 </html>
