@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پیگیری سفارش | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <style>
+    .track-container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .track-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .track-card h2 { text-align: center; margin-bottom: 25px; color: #e63946; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+    .form-input {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .form-input:focus { outline: none; border-color: #e63946; }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.6; }
+
+    /* نتیجه پیگیری */
+    .result-card {
+      display: none;
+      margin-top: 30px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .result-card.show { display: block; }
+    .status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #dbeafe; color: #1e40af; }
+    .status-preparing { background: #e0e7ff; color: #3730a3; }
+    .status-ready { background: #dcfce7; color: #166534; }
+    .status-delivering { background: #fae8ff; color: #86198f; }
+    .status-delivered { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .order-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 0.95rem;
+    }
+    .order-info-row:last-child { border-bottom: none; }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 0.9rem;
+    }
+    .timeline { margin-top: 20px; }
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      position: relative;
+    }
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .timeline-step.done .timeline-dot { background: #10b981; }
+    .timeline-text { font-size: 0.9rem; }
+    .timeline-time { font-size: 0.75rem; color: #9ca3af; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
+        <span class="logo-text">فست‌فود من</span>
+      </a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">خانه</a>
+        <a href="/menu.html" class="nav-link">منوی غذاها</a>
+        <a href="/cart.html" class="nav-link">سبد خرید</a>
+        <a href="/track.html" class="nav-link active">پیگیری سفارش</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="track-container">
+    <div class="track-card">
+      <h2>🔍 پیگیری سفارش</h2>
+      <form id="trackForm">
+        <div class="form-group">
+          <label class="form-label">کد پیگیری</label>
+          <input type="text" class="form-input" id="trackingCode" placeholder="FD-XXXXXX" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">شماره تلفن همراه</label>
+          <input type="tel" class="form-input" id="phone" placeholder="09xxxxxxxxx" required />
+        </div>
+        <button type="submit" class="btn-submit" id="trackBtn">پیگیری سفارش</button>
+      </form>
+    </div>
+
+    <div class="result-card" id="resultCard"></div>
+  </main>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    // پر کردن خودکار کد پیگیری از URL (اگر از صفحه سبد خرید آمده باشد)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('code')) {
+      document.getElementById('trackingCode').value = urlParams.get('code');
+    }
+
+    document.getElementById('trackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('trackingCode').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const btn = document.getElementById('trackBtn');
+      const resultCard = document.getElementById('resultCard');
+
+      btn.disabled = true;
+      btn.textContent = 'در حال جستجو...';
+      resultCard.classList.remove('show');
+
+      try {
+        const res = await API.post('/api/track', { tracking_code: code, phone: phone });
+
+        if (res.success) {
+          renderResult(res.data);
+          resultCard.classList.add('show');
+        } else {
+          alert(res.message || 'سفارشی یافت نشد');
+        }
+      } catch (err) {
+        alert('خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'پیگیری سفارش';
+      }
+    });
+
+    function renderResult(order) {
+      const statusMap = {
+        pending: { label: 'ثبت شده', class: 'status-pending' },
+        confirmed: { label: 'تأیید شده', class: 'status-confirmed' },
+        preparing: { label: 'در حال آماده‌سازی', class: 'status-preparing' },
+        ready: { label: 'آماده تحویل', class: 'status-ready' },
+        delivering: { label: 'ارسال شده', class: 'status-delivering' },
+        delivered: { label: 'تحویل داده شده', class: 'status-delivered' },
+        cancelled: { label: 'لغو شده', class: 'status-cancelled' },
+      };
+      const st = statusMap[order.status] || { label: order.status, class: '' };
+
+      const itemsHtml = order.items.map(i => `
+        <div class="order-item">
+          <span>${i.product_name} × ${i.quantity}</span>
+          <span>${Number(i.total_price).toLocaleString('fa-IR')} تومان</span>
+        </div>
+      `).join('');
+
+      document.getElementById('resultCard').innerHTML = `
+        <h3 style="margin-bottom: 15px;">سفارش ${order.tracking_code}</h3>
+        <span class="status-badge ${st.class}">${st.label}</span>
+        
+        <div class="order-info-row"><span>نام مشتری:</span> <strong>${order.customer_name}</strong></div>
+        <div class="order-info-row"><span>تلفن:</span> <strong>${order.customer_phone}</strong></div>
+        <div class="order-info-row"><span>آدرس:</span> <strong>${order.customer_address}</strong></div>
+        <div class="order-info-row"><span>مبلغ کل:</span> <strong>${Number(order.total_amount).toLocaleString('fa-IR')} تومان</strong></div>
+
+        <h4 style="margin: 20px 0 10px;">اقلام سفارش:</h4>
+        ${itemsHtml}
+
+        <h4 style="margin: 20px 0 10px;">تاریخچه وضعیت:</h4>
+        <div class="timeline">
+          ${order.history.map(h => `
+            <div class="timeline-step done">
+              <div class="timeline-dot"></div>
+              <div>
+                <div class="timeline-text">${statusMap[h.status]?.label || h.status}</div>
+                <div class="timeline-time">${new Date(h.created_at).toLocaleString('fa-IR')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
