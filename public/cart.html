@@ -16,7 +16,7 @@
     .cart-item-title { font-weight: 700; margin-bottom: 4px; }
     .cart-item-price { font-size: 0.9rem; color: var(--color-primary); }
     .qty-controls { display: flex; align-items: center; gap: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 4px; }
-    .qty-btn { width: 30px; height: 30px; border-radius: 50%; background: var(--color-bg-alt); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-primary); }
+    .qty-btn { width: 30px; height: 30px; border-radius: 50%; background: var(--color-bg-alt); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-primary); cursor: pointer; border: none; }
     .qty-btn:hover { background: var(--color-primary); color: #fff; }
     .summary-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-5); position: sticky; top: 100px; }
     .summary-row { display: flex; justify-content: space-between; margin-bottom: var(--space-3); font-size: 0.95rem; }
@@ -26,6 +26,7 @@
 </head>
 <body>
 
+  <!-- هدر -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a href="/" class="logo">
@@ -48,15 +49,16 @@
     <h1 class="section-title">🛒 سبد خرید شما</h1>
     
     <div class="cart-layout">
+      <!-- ستون سمت راست: اقلام سبد -->
       <div>
         <div id="cartItemsContainer"></div>
       </div>
 
+      <!-- ستون سمت چپ: فرم اطلاعات و خلاصه -->
       <div>
         <div class="summary-card">
           <h3>اطلاعات تحویل</h3>
           
-          <!-- فرم را با onsubmit فراخوانی می‌کنیم -->
           <form id="checkoutForm" onsubmit="handleOrderSubmit(event)">
             <div class="form-group">
               <label class="form-label">نام و نام خانوادگی <span class="req">*</span></label>
@@ -109,7 +111,6 @@
               <strong id="totalText">۰ تومان</strong>
             </div>
 
-            <!-- دکمه باید از نوع submit باشد -->
             <button type="submit" class="btn btn-primary btn-lg" id="submitOrderBtn" style="width: 100%; margin-top: var(--space-4);">
               ثبت نهایی سفارش
             </button>
@@ -201,9 +202,9 @@
       document.getElementById('totalText').textContent = formatPrice(total) + ' تومان';
     }
 
-    // تابع اصلی ثبت سفارش که با ارسال فرم اجرا می‌شود
+    // تابع اصلی ثبت سفارش
     async function handleOrderSubmit(event) {
-      event.preventDefault(); // جلوگیری از رفرش صفحه
+      event.preventDefault();
 
       const items = Cart.read();
       if (items.length === 0) {
@@ -211,7 +212,6 @@
         return;
       }
 
-      // گرفتن مقادیر فرم
       const name = document.getElementById('customerName').value.trim();
       const phone = document.getElementById('customerPhone').value.trim();
       const address = document.getElementById('customerAddress').value.trim();
@@ -219,7 +219,6 @@
       const paymentMethod = document.getElementById('paymentMethod').value;
       const note = document.getElementById('customerNote').value.trim();
 
-      // اعتبارسنجی اضافی (اگرچه HTML5 هم انجام می‌دهد)
       if (!name || !phone || (deliveryMethod === 'delivery' && !address)) {
         alert('لطفاً فیلدهای الزامی را پر کنید.');
         return;
@@ -245,13 +244,12 @@
       };
 
       try {
-        // ارسال به Worker
         const res = await API.post('/api/orders', payload);
 
         if (res.success) {
           Cart.clear();
-          alert(`✅ سفارش شما با موفقیت ثبت شد.\n\nکد پیگیری شما: ${res.tracking_code}\n\nلطفاً این کد را برای پیگیری نگه دارید.`);
-          window.location.href = `/track.html?code=${res.tracking_code}`;
+          // نمایش پنجره موفقیت به جای alert
+          showSuccessModal(res.tracking_code);
         } else {
           alert('خطا در ثبت سفارش: ' + (res.message || 'مشکل نامشخص'));
           submitBtn.disabled = false;
@@ -263,6 +261,74 @@
         submitBtn.disabled = false;
         submitBtn.textContent = 'ثبت نهایی سفارش';
       }
+    }
+
+    // توابع مربوط به پنجره موفقیت
+    function showSuccessModal(trackingCode) {
+      const modalHtml = `
+        <div id="successModal" style="
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0,0,0,0.6);
+          display: flex; align-items: center; justify-content: center;
+          z-index: 9999; padding: 20px;
+        ">
+          <div style="
+            background: #fff; border-radius: 20px; padding: 30px;
+            max-width: 400px; width: 100%; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+          ">
+            <div style="font-size: 3rem; margin-bottom: 15px;">✅</div>
+            <h2 style="margin-bottom: 10px; color: #10b981;">سفارش شما ثبت شد!</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;">کد پیگیری شما:</p>
+            
+            <div style="
+              background: #f3f4f6; border-radius: 10px; padding: 15px;
+              font-size: 1.5rem; font-weight: 800; letter-spacing: 2px;
+              color: #1a1a1a; margin-bottom: 20px; user-select: all;
+            " id="trackingCodeText">${trackingCode}</div>
+
+            <button onclick="copyCode('${trackingCode}')" style="
+              width: 100%; padding: 12px; margin-bottom: 10px;
+              background: #e0e7ff; color: #3730a3; border: none;
+              border-radius: 10px; font-family: inherit; font-weight: 700;
+              cursor: pointer; font-size: 0.95rem;
+            ">📋 کپی کردن کد</button>
+
+            <button onclick="window.location.href='/track.html?code=${trackingCode}'" style="
+              width: 100%; padding: 12px;
+              background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%);
+              color: #fff; border: none; border-radius: 10px;
+              font-family: inherit; font-weight: 700; cursor: pointer;
+              font-size: 0.95rem;
+            ">🔍 رفتن به صفحه پیگیری</button>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+      Cart.clear();
+    }
+
+    function copyCode(code) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(() => {
+          alert('کد پیگیری کپی شد!');
+        }).catch(() => {
+          fallbackCopy(code);
+        });
+      } else {
+        fallbackCopy(code);
+      }
+    }
+
+    function fallbackCopy(code) {
+      const tempInput = document.createElement('input');
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      alert('کد پیگیری کپی شد!');
     }
   </script>
 </body>
