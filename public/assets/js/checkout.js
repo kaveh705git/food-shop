@@ -77,6 +77,7 @@ function updateSummary() {
 /* ===== شنونده‌های فرم ===== */
 function setupFormListeners() {
   const submitBtn = document.getElementById('submitOrderBtn');
+  const checkoutForm = document.getElementById('checkoutForm'); // فرم را گرفتیم
 
   // تغییر روش دریافت (اگر حضوری باشد، هزینه ارسال صفر می‌شود)
   document.getElementById('deliveryMethod').addEventListener('change', (e) => {
@@ -87,6 +88,11 @@ function setupFormListeners() {
     const subtotal = Cart.subtotal();
     const total = subtotal > 0 ? subtotal + fee : 0;
     document.getElementById('totalText').textContent = formatPrice(total) + ' تومان';
+  });
+
+  // جلوگیری از رفتار پیش‌فرض فرم (رفرش صفحه)
+  checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault();
   });
 
   // ارسال فرم
@@ -108,9 +114,10 @@ function setupFormListeners() {
 
     // اعتبارسنجی سمت کلاینت
     if (name.length < 3) return UI.toast('نام و نام خانوادگی را کامل وارد کنید', 'error');
-    if (!/^09[0-9]{9}$/.test(phone)) return UI.toast('شماره تلفن نامعتبر است', 'error');
+    if (!/^09[0-9]{9}$/.test(phone)) return UI.toast('شماره تلفن نامعتبر است (مثال: 09123456789)', 'error');
     if (deliveryMethod === 'delivery' && address.length < 10) return UI.toast('آدرس دقیق را وارد کنید', 'error');
 
+    // آماده‌سازی داده برای ارسال به API
     const payload = {
       customer_name: name,
       customer_phone: phone,
@@ -122,7 +129,7 @@ function setupFormListeners() {
         product_id: i.product_id,
         quantity: i.quantity,
         note: i.note || '',
-        addons: [] 
+        addons: [] // در آینده اضافه می‌شود
       }))
     };
 
@@ -130,6 +137,7 @@ function setupFormListeners() {
     submitBtn.textContent = 'در حال ثبت...';
 
     try {
+      // ارسال به Cloudflare Worker
       const res = await API.post('/api/orders', payload);
 
       if (res.success) {
@@ -137,18 +145,21 @@ function setupFormListeners() {
         UI.toast('سفارش با موفقیت ثبت شد!', 'success');
         Cart.clear();
         
+        // استفاده از Alert برای اطمینان از دیده شدن پیغام
         setTimeout(() => {
-          alert(`سفارش شما با کد پیگیری زیر ثبت شد:\n${res.tracking_code}\n\nلطفاً این کد را برای پیگیری نگه دارید.`);
+          alert(`✅ سفارش شما با موفقیت ثبت شد.\n\nکد پیگیری شما: ${res.tracking_code}\n\nلطفاً این کد را برای پیگیری سفارش نگه دارید.`);
           window.location.href = `/track.html?code=${res.tracking_code}`;
-        }, 1500);
+        }, 1000);
       } else {
         UI.toast(res.message || 'خطا در ثبت سفارش', 'error');
         submitBtn.disabled = false;
         submitBtn.textContent = 'ثبت نهایی سفارش';
       }
     } catch (err) {
-      console.error(err);
+      console.error('API Error:', err);
+      // نمایش خطای دقیق‌تر برای دیباگ
       UI.toast(err.message || 'خطا در ارتباط با سرور', 'error');
+      alert('خطا در ثبت سفارش. لطفاً کنسول مرورگر (F12) را بررسی کنید.');
       submitBtn.disabled = false;
       submitBtn.textContent = 'ثبت نهایی سفارش';
     }
