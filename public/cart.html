@@ -22,6 +22,60 @@
     .summary-row { display: flex; justify-content: space-between; margin-bottom: var(--space-3); font-size: 0.95rem; }
     .summary-row.total { font-weight: 800; font-size: 1.1rem; border-top: 1px dashed var(--color-border); padding-top: var(--space-3); margin-top: var(--space-3); }
     @media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } }
+
+        /* ============================================
+       تنظیمات ریسپانسیو برای موبایل و تبلت
+       ============================================ */
+    
+    /* تبلت */
+    @media (max-width: 992px) {
+      .cart-layout {
+        grid-template-columns: 1fr; /* یک ستونه می‌شود */
+      }
+      .summary-card {
+        position: static; /* از حالت چسبنده خارج می‌شود */
+        margin-top: var(--space-4);
+      }
+    }
+
+    /* موبایل */
+    @media (max-width: 768px) {
+      .cart-item {
+        flex-wrap: wrap; /* اجازه می‌دهد آیتم‌ها در خط جدید بروند */
+        position: relative;
+        padding-bottom: 50px; /* فضا برای دکمه حذف */
+      }
+      .cart-item img {
+        width: 60px;
+        height: 60px;
+      }
+      .cart-item-info {
+        flex: 1 1 calc(100% - 80px); /* عرض کامل منهای عکس */
+        margin-bottom: 10px;
+      }
+      .qty-controls {
+        margin-right: auto; /* چپ‌چین شدن کنترل تعداد */
+      }
+      .btn-ghost.btn-sm {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+      }
+      .summary-card {
+        padding: var(--space-4);
+      }
+      .form-input, .form-textarea {
+        font-size: 16px; /* جلوگیری از زوم خودکار در iOS */
+      }
+      .btn-lg {
+        padding: 14px;
+        font-size: 1rem;
+      }
+    }
   </style>
 </head>
 <body>
