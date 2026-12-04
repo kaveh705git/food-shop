@@ -237,14 +237,20 @@ h1, h2, h3, h4 { margin: 0 0 var(--space-3); line-height: 1.3; font-weight: 700;
   position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 .hero-image img {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  border-radius: 0; /* حذف گوشه‌های گرد */
+  box-shadow: none; /* حذف سایه کادر */
+  background: transparent; /* پس‌زمینه شفاف */
   animation: float 5s ease-in-out infinite;
-  max-height: 480px;
-  object-fit: cover;
+  max-height: 520px;
+  width: 100%;
+  object-fit: contain; /* نمایش کامل عکس بدون برش */
+  filter: drop-shadow(0 20px 30px rgba(230, 57, 70, 0.25)); /* سایه رنگی زیبا زیر خود عکس (نه کادر) */
 }
+
+
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-14px); }
