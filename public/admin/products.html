@@ -9,61 +9,36 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
     
-    /* هدر */
-    .admin-header {
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .admin-nav { display: flex; gap: 20px; }
-    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+    /* هدر و منو */
+    .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: relative; flex-wrap: wrap; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 15px; }
+    .admin-title { font-weight: 800; color: #e63946; font-size: 1.1rem; }
+    .admin-nav { display: flex; gap: 10px; }
+    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; font-size: 0.9rem; }
     .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
     .admin-nav a.active { background: #fee2e2; color: #e63946; }
-    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #1a1a1a; padding: 5px; }
 
     /* کانتینر */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
     .page-title { margin-bottom: 20px; font-size: 1.5rem; }
 
     /* کارت فرم */
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      margin-bottom: 30px;
-    }
+    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; }
     .card h2 { margin-bottom: 20px; font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
     
     /* فرم */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .form-group { margin-bottom: 15px; }
     .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
-    .form-input, .form-select, .form-textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 12px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
     .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #e63946; }
     .form-textarea { resize: vertical; min-height: 80px; }
     .form-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 10px; }
     
     /* دکمه‌ها */
-    .btn {
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      transition: opacity 0.2s;
-    }
+    .btn { padding: 12px 24px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; transition: opacity 0.2s; }
     .btn:hover { opacity: 0.9; }
     .btn-primary { background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; }
     .btn-secondary { background: #e5e7eb; color: #374151; }
@@ -78,17 +53,29 @@
     td { font-size: 0.9rem; }
     .product-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: #f3f4f6; }
 
+    /* ============================================
+       ریسپانسیو (موبایل و تبلت)
+       ============================================ */
+    @media (max-width: 992px) {
+      .admin-nav { display: none; }
+      .mobile-menu-btn { display: block; }
+      .admin-nav.show { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; background: #fff; padding: 15px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-top: 1px solid #e5e7eb; z-index: 100; gap: 8px; }
+      .admin-nav.show a { text-align: center; padding: 12px; width: 100%; }
+    }
     @media (max-width: 768px) {
       .form-grid { grid-template-columns: 1fr; }
-      .admin-nav { display: none; } /* در موبایل مخفی می‌شود - بعداً منو اضافه می‌کنیم */
+      .form-input, .form-textarea { font-size: 16px; }
     }
   </style>
 </head>
 <body>
 
   <header class="admin-header">
-    <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
-    <nav class="admin-nav">
+    <div class="header-left">
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+      <div class="admin-title">فست‌فود من | مدیریت</div>
+    </div>
+    <nav class="admin-nav" id="adminNav">
       <a href="/admin/index.html">داشبورد</a>
       <a href="/admin/products.html" class="active">محصولات</a>
       <a href="/admin/orders.html">سفارشات</a>
@@ -100,7 +87,6 @@
   <main class="admin-container">
     <h1 class="page-title">مدیریت محصولات</h1>
 
-    <!-- فرم افزودن/ویرایش محصول -->
     <div class="card" id="formCard">
       <h2 id="formTitle">افزودن محصول جدید</h2>
       <form id="productForm">
@@ -141,15 +127,9 @@
         </div>
 
         <div class="form-grid">
-          <label class="form-checkbox">
-            <input type="checkbox" id="isAvailable" checked /> موجود در انبار
-          </label>
-          <label class="form-checkbox">
-            <input type="checkbox" id="isBestseller" /> نمایش در بخش پرفروش‌ها
-          </label>
-          <label class="form-checkbox">
-            <input type="checkbox" id="isSpecial" /> نمایش در بخش پیشنهاد ویژه
-          </label>
+          <label class="form-checkbox"><input type="checkbox" id="isAvailable" checked /> موجود در انبار</label>
+          <label class="form-checkbox"><input type="checkbox" id="isBestseller" /> نمایش در بخش پرفروش‌ها</label>
+          <label class="form-checkbox"><input type="checkbox" id="isSpecial" /> نمایش در بخش پیشنهاد ویژه</label>
         </div>
 
         <div style="margin-top: 20px; display: flex; gap: 10px;">
@@ -159,7 +139,6 @@
       </form>
     </div>
 
-    <!-- جدول محصولات -->
     <div class="card">
       <h2>لیست محصولات</h2>
       <div class="table-responsive">
@@ -187,17 +166,13 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let allProducts = [];
-    let allCategories = [];
-
-    // بررسی لاگین بودن
     const token = localStorage.getItem('admin_token');
     if (!token) window.location.href = '/admin/login.html';
+    function logout() { localStorage.removeItem('admin_token'); window.location.href = '/admin/login.html'; }
+    function toggleMobileMenu() { document.getElementById('adminNav').classList.toggle('show'); }
 
-    function logout() {
-      localStorage.removeItem('admin_token');
-      window.location.href = '/admin/login.html';
-    }
+    let allProducts = [];
+    let allCategories = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
       await loadCategories();
@@ -205,22 +180,16 @@
       setupForm();
     });
 
-    // بارگذاری دسته‌بندی‌ها
     async function loadCategories() {
       const { data, error } = await supabaseClient.from('categories').select('*').eq('is_active', true);
       if (error) { alert('خطا در بارگذاری دسته‌بندی‌ها'); return; }
-      
       allCategories = data;
-      const select = document.getElementById('categoryId');
-      select.innerHTML = '<option value="">انتخاب کنید...</option>' + 
-        data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('categoryId').innerHTML = '<option value="">انتخاب کنید...</option>' + data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     }
 
-    // بارگذاری محصولات
     async function loadProducts() {
       const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
       if (error) { alert('خطا در بارگذاری محصولات'); return; }
-      
       allProducts = data;
       renderTable();
     }
@@ -231,17 +200,12 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px;">هیچ محصولی یافت نشد.</td></tr>';
         return;
       }
-
       tbody.innerHTML = allProducts.map(p => `
         <tr>
           <td><img src="${p.image_url || '/assets/img/logo.svg'}" class="product-img" alt="${p.name}" /></td>
           <td>${p.name}</td>
           <td>${Number(p.discount_price || p.price).toLocaleString('fa-IR')} تومان</td>
-          <td>
-            <span style="color: ${p.is_available ? '#10b981' : '#ef4444'}; font-weight: bold;">
-              ${p.is_available ? 'موجود' : 'ناموجود'}
-            </span>
-          </td>
+          <td><span style="color: ${p.is_available ? '#10b981' : '#ef4444'}; font-weight: bold;">${p.is_available ? 'موجود' : 'ناموجود'}</span></td>
           <td>
             <button class="btn btn-edit" onclick="editProduct('${p.id}')">ویرایش</button>
             <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">حذف</button>
@@ -250,10 +214,8 @@
       `).join('');
     }
 
-    // تنظیمات فرم
     function setupForm() {
       const form = document.getElementById('productForm');
-      
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitBtn');
@@ -275,11 +237,9 @@
 
         let error;
         if (id) {
-          // ویرایش
           const res = await supabaseClient.from('products').update(productData).eq('id', id);
           error = res.error;
         } else {
-          // ایجاد
           const res = await supabaseClient.from('products').insert([productData]);
           error = res.error;
         }
@@ -291,7 +251,7 @@
           return;
         }
 
-        alert(id ? 'محصول با موفقیت ویرایش شد' : 'محصول جدید با موفقیت اضافه شد');
+        alert(id ? 'محصول ویرایش شد' : 'محصول جدید اضافه شد');
         resetForm();
         await loadProducts();
       });
@@ -299,11 +259,9 @@
       document.getElementById('cancelBtn').addEventListener('click', resetForm);
     }
 
-    // ویرایش
     window.editProduct = (id) => {
       const p = allProducts.find(x => x.id === id);
       if (!p) return;
-
       document.getElementById('productId').value = p.id;
       document.getElementById('name').value = p.name;
       document.getElementById('categoryId').value = p.category_id || '';
@@ -321,24 +279,21 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // حذف
     window.deleteProduct = async (id) => {
       if (!confirm('آیا از حذف این محصول مطمئن هستید؟')) return;
-      
       const { error } = await supabaseClient.from('products').delete().eq('id', id);
       if (error) { alert('خطا در حذف'); return; }
-      
       alert('محصول حذف شد');
       await loadProducts();
     };
 
-    // ریست فرم
     window.resetForm = () => {
       document.getElementById('productForm').reset();
       document.getElementById('productId').value = '';
       document.getElementById('formTitle').textContent = 'افزودن محصول جدید';
       document.getElementById('submitBtn').textContent = 'ذخیره محصول';
       document.getElementById('cancelBtn').style.display = 'none';
+      document.getElementById('submitBtn').disabled = false;
     };
   </script>
 </body>
