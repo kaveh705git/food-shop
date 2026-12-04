@@ -1,0 +1,7 @@
+name = "food-shop-api"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+# مسیر پیش‌فرض برای اجرای لوکال (اختیاری)
+[dev]
+port = 8787
