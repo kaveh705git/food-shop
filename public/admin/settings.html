@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تنظیمات فروشگاه | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-nav { display: flex; gap: 20px; }
+    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+    .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
+    .admin-nav a.active { background: #fee2e2; color: #e63946; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .admin-container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .page-title { margin-bottom: 20px; font-size: 1.5rem; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { margin-bottom: 15px; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+    .form-input, .form-textarea { width: 100%; padding: 12px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
+    .form-input:focus, .form-textarea:focus { outline: none; border-color: #e63946; }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 10px; }
+    .btn { padding: 12px 24px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; }
+    .btn-primary { background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; width: 100%; margin-top: 20px; }
+    .toast { display: none; margin-top: 20px; padding: 12px; border-radius: 8px; text-align: center; font-weight: 700; }
+    .toast.success { display: block; background: #d1fae5; color: #065f46; }
+    .toast.error { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
+    <nav class="admin-nav">
+      <a href="/admin/index.html">داشبورد</a>
+      <a href="/admin/products.html">محصولات</a>
+      <a href="/admin/orders.html">سفارشات</a>
+      <a href="/admin/settings.html" class="active">تنظیمات</a>
+    </nav>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </header>
+
+  <main class="admin-container">
+    <h1 class="page-title">تنظیمات فروشگاه</h1>
+
+    <div class="card">
+      <form id="settingsForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">نام فروشگاه</label>
+            <input type="text" class="form-input" id="storeName" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">شماره تماس</label>
+            <input type="tel" class="form-input" id="phone" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">آدرس فروشگاه</label>
+          <input type="text" class="form-input" id="address" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ساعات کاری</label>
+          <input type="text" class="form-input" id="workingHours" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">هزینه ارسال (تومان)</label>
+            <input type="number" class="form-input" id="deliveryFee" min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">حداقل مبلغ سفارش (تومان)</label>
+            <input type="number" class="form-input" id="minOrderAmount" min="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">پیام تعطیلی فروشگاه</label>
+          <textarea class="form-textarea" id="closureMessage"></textarea>
+        </div>
+
+        <label class="form-checkbox">
+          <input type="checkbox" id="isOrderingEnabled" /> ثبت سفارش فعال باشد
+        </label>
+
+        <button type="submit" class="btn btn-primary" id="saveBtn">ذخیره تنظیمات</button>
+        <div class="toast" id="toast"></div>
+      </form>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const token = localStorage.getItem('admin_token');
+    if (!token) window.location.href = '/admin/login.html';
+    function logout() { localStorage.removeItem('admin_token'); window.location.href = '/admin/login.html'; }
+
+    document.addEventListener('DOMContentLoaded', loadSettings);
+
+    async function loadSettings() {
+      const { data, error } = await supabaseClient.from('store_settings').select('*').eq('id', 1).single();
+      if (error || !data) { alert('خطا در بارگذاری تنظیمات'); return; }
+
+      document.getElementById('storeName').value = data.store_name || '';
+      document.getElementById('phone').value = data.phone || '';
+      document.getElementById('address').value = data.address || '';
+      document.getElementById('workingHours').value = data.working_hours || '';
+      document.getElementById('deliveryFee').value = data.delivery_fee || 0;
+      document.getElementById('minOrderAmount').value = data.min_order_amount || 0;
+      document.getElementById('closureMessage').value = data.closure_message || '';
+      document.getElementById('isOrderingEnabled').checked = data.is_ordering_enabled;
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال ذخیره...';
+
+      const updates = {
+        store_name: document.getElementById('storeName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        working_hours: document.getElementById('workingHours').value.trim(),
+        delivery_fee: Number(document.getElementById('deliveryFee').value),
+        min_order_amount: Number(document.getElementById('minOrderAmount').value),
+        closure_message: document.getElementById('closureMessage').value.trim(),
+        is_ordering_enabled: document.getElementById('isOrderingEnabled').checked,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await supabaseClient.from('store_settings').update(updates).eq('id', 1);
+      
+      const toast = document.getElementById('toast');
+      if (error) {
+        toast.className = 'toast error';
+        toast.textContent = 'خطا در ذخیره تنظیمات';
+      } else {
+        toast.className = 'toast success';
+        toast.textContent = 'تنظیمات با موفقیت ذخیره شد ✅';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'ذخیره تنظیمات';
+      setTimeout(() => { toast.className = 'toast'; }, 3000);
+    });
+  </script>
+</body>
+</html>
