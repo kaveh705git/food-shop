@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت سفارشات | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    .admin-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-nav { display: flex; gap: 20px; }
+    .admin-nav a { text-decoration: none; color: #6b7280; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+    .admin-nav a:hover { background: #f3f4f6; color: #e63946; }
+    .admin-nav a.active { background: #fee2e2; color: #e63946; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+    .page-title { margin-bottom: 20px; font-size: 1.5rem; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; }
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f8f9fa; font-weight: 700; font-size: 0.85rem; }
+    td { font-size: 0.9rem; }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #dbeafe; color: #1e40af; }
+    .status-preparing { background: #e0e7ff; color: #3730a3; }
+    .status-ready { background: #dcfce7; color: #166534; }
+    .status-delivering { background: #fae8ff; color: #86198f; }
+    .status-delivered { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; font-size: 0.8rem; }
+    .btn-view { background: #dbeafe; color: #2563eb; }
+    .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div style="font-weight: 800; color: #e63946;">فست‌فود من | مدیریت</div>
+    <nav class="admin-nav">
+      <a href="/admin/index.html">داشبورد</a>
+      <a href="/admin/products.html">محصولات</a>
+      <a href="/admin/orders.html" class="active">سفارشات</a>
+      <a href="/admin/settings.html">تنظیمات</a>
+    </nav>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </header>
+
+  <main class="admin-container">
+    <h1 class="page-title">مدیریت سفارشات</h1>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>کد پیگیری</th>
+              <th>مشتری</th>
+              <th>تلفن</th>
+              <th>مبلغ</th>
+              <th>وضعیت</th>
+              <th>تاریخ</th>
+              <th>تغییر وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr><td colspan="7" style="text-align:center; padding: 30px;">در حال بارگذاری...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const token = localStorage.getItem('admin_token');
+    if (!token) window.location.href = '/admin/login.html';
+    function logout() { localStorage.removeItem('admin_token'); window.location.href = '/admin/login.html'; }
+
+    const statusLabels = {
+      pending: 'ثبت شده', confirmed: 'تأیید شده', preparing: 'در حال آماده‌سازی',
+      ready: 'آماده تحویل', delivering: 'ارسال شده', delivered: 'تحویل داده شده', cancelled: 'لغو شده'
+    };
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+
+    async function loadOrders() {
+      const { data, error } = await supabaseClient
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) { alert('خطا در بارگذاری سفارشات'); return; }
+      renderOrders(data);
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById('ordersTableBody');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px;">سفارشی ثبت نشده است.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.tracking_code}</strong></td>
+          <td>${o.customer_name}</td>
+          <td>${o.customer_phone}</td>
+          <td>${Number(o.total_amount).toLocaleString('fa-IR')} تومان</td>
+          <td><span class="status-badge status-${o.status}">${statusLabels[o.status] || o.status}</span></td>
+          <td style="font-size:0.8rem;">${new Date(o.created_at).toLocaleString('fa-IR')}</td>
+          <td>
+            <select class="select-status" onchange="changeStatus('${o.id}', this.value)">
+              ${Object.entries(statusLabels).map(([key, label]) => 
+                `<option value="${key}" ${o.status === key ? 'selected' : ''}>${label}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.changeStatus = async (orderId, newStatus) => {
+      const { error } = await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
+      if (error) { alert('خطا در تغییر وضعیت'); return; }
+
+      // ثبت تاریخچه
+      await supabaseClient.from('order_status_history').insert([{ order_id: orderId, status: newStatus }]);
+
+      alert('وضعیت سفارش با موفقیت تغییر کرد');
+      await loadOrders();
+    };
+  </script>
+</body>
+</html>
