@@ -6,7 +6,7 @@
 window.APP_CONFIG = {
   // آدرس API (Cloudflare Worker)
   // در مرحله ۳ بعد از deploy Worker این مقدار را پر می‌کنیم
-  API_BASE: 'https://api.your-domain.com',  // ← بعداً تغییر می‌دهیم
+  API_BASE: 'https://food-shop-api.kaveh-work-6632.workers.dev/',  // ← بعداً تغییر می‌دهیم
 
   // Supabase (فقط کلید عمومی — امن با RLS)
   SUPABASE_URL: '',        // ← مرحله ۲ پر می‌شود
