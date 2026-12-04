@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد مدیریت | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    .admin-header {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h1 { font-size: 1.2rem; }
+    .btn-logout {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .stat-card h3 { font-size: 0.9rem; color: #6b7280; margin-bottom: 10px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 800; color: #e63946; }
+    .coming-soon {
+      background: #fff;
+      border-radius: 12px;
+      padding: 60px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .coming-soon h2 { margin-bottom: 10px; }
+    .coming-soon p { color: #6b7280; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <h1>📊 داشبورد مدیریت</h1>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </header>
+
+  <main class="admin-container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>تعداد کل سفارشات</h3>
+        <div class="value" id="totalOrders">...</div>
+      </div>
+      <div class="stat-card">
+        <h3>سفارشات در انتظار</h3>
+        <div class="value" id="pendingOrders">...</div>
+      </div>
+      <div class="stat-card">
+        <h3>تعداد محصولات</h3>
+        <div class="value" id="totalProducts">...</div>
+      </div>
+    </div>
+
+    <div class="coming-soon">
+      <h2>🚧 بخش‌های بعدی در حال ساخت</h2>
+      <p>مدیریت محصولات، مدیریت سفارشات و تنظیمات فروشگاه به زودی اینجا اضافه می‌شود.</p>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('admin_token');
+    if (!token) window.location.href = '/admin/login.html';
+
+    function logout() {
+      localStorage.removeItem('admin_token');
+      window.location.href = '/admin/login.html';
+    }
+
+    // برای تست نمایش، فقط یک سری عدد تصادفی نشان می‌دهیم
+    setTimeout(() => {
+      document.getElementById('totalOrders').textContent = '12';
+      document.getElementById('pendingOrders').textContent = '3';
+      document.getElementById('totalProducts').textContent = '8';
+    }, 500);
+  </script>
+</body>
+</html>
