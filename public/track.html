@@ -5,27 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>پیگیری سفارش | فست‌فود من</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-  <link rel="stylesheet" href="/assets/css/main.css" />
-  <link rel="stylesheet" href="/assets/css/components.css" />
+  
   <style>
     /* ============================================
-       استایل اختصاصی صفحه پیگیری
+       استایل‌های پایه (طراحی اختصاصی صفحه پیگیری)
        ============================================ */
-    .track-container {
-      max-width: 600px;
-      margin: 40px auto;
-      padding: 0 20px;
+    :root {
+      --primary: #e63946;
+      --text: #1a1a1a;
+      --border: #e5e7eb;
     }
-    .track-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 30px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Vazirmatn', sans-serif; 
+      background: #f8f9fa; 
+      color: var(--text); 
+      line-height: 1.6;
+    }
+
+    /* هدر */
+    .site-header { 
+      background: #fff; 
+      border-bottom: 1px solid var(--border); 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+    }
+    .header-inner { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+      height: 72px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-text { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .main-nav { display: flex; gap: 24px; align-items: center; }
+    .nav-link { 
+      text-decoration: none; 
+      color: #6b7280; 
+      font-weight: 600; 
+      padding: 8px 0; 
+      position: relative; 
+    }
+    .nav-link:hover, .nav-link.active { color: var(--primary); }
+    .nav-link.active::after { 
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; 
+      height: 3px; background: var(--primary); border-radius: 3px; 
+    }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    
+    /* دکمه همبرگری */
+    .mobile-toggle { 
+      display: none; 
+      flex-direction: column; 
+      justify-content: center; 
+      gap: 5px; 
+      width: 44px; height: 44px; 
+      padding: 10px; 
+      background: none; 
+      border: none; 
+      cursor: pointer; 
+      z-index: 1001;
+    }
+    .mobile-toggle span { 
+      display: block; height: 2.5px; background: var(--text); 
+      border-radius: 2px; transition: transform 0.3s, opacity 0.3s; 
+    }
+    .mobile-toggle.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .mobile-toggle.open span:nth-child(2) { opacity: 0; }
+    .mobile-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* ============================================
+       محتوای صفحه پیگیری
+       ============================================ */
+    .track-container { 
+      max-width: 600px; 
+      margin: 40px auto; 
+      padding: 0 20px; 
+    }
+    .track-card { 
+      background: #fff; 
+      border-radius: 16px; 
+      padding: 30px; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
     }
     .track-card h2 { 
       text-align: center; 
       margin-bottom: 25px; 
-      color: #e63946; 
+      color: var(--primary); 
     }
     .form-group { margin-bottom: 20px; }
     .form-label { 
@@ -37,16 +107,13 @@
     .form-input {
       width: 100%;
       padding: 14px;
-      border: 1.5px solid #e5e7eb;
+      border: 1.5px solid var(--border);
       border-radius: 10px;
       font-family: inherit;
       font-size: 1rem;
       transition: border-color 0.2s;
     }
-    .form-input:focus { 
-      outline: none; 
-      border-color: #e63946; 
-    }
+    .form-input:focus { outline: none; border-color: var(--primary); }
     .btn-submit {
       width: 100%;
       padding: 14px;
@@ -99,7 +166,7 @@
       display: flex;
       justify-content: space-between;
       padding: 10px 0;
-      border-bottom: 1px dashed #e5e7eb;
+      border-bottom: 1px dashed var(--border);
       font-size: 0.95rem;
       flex-wrap: wrap;
       gap: 5px;
@@ -125,7 +192,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #e5e7eb;
+      background: var(--border);
       flex-shrink: 0;
       margin-top: 4px;
     }
@@ -134,21 +201,49 @@
     .timeline-time { font-size: 0.75rem; color: #9ca3af; }
 
     /* ============================================
-       ریسپانسیو (موبایل)
+       ریسپانسیو (موبایل و تبلت)
        ============================================ */
+    @media (max-width: 992px) {
+      .mobile-toggle { display: flex; }
+      
+      .main-nav {
+        position: fixed;
+        top: 72px;
+        right: 0;
+        width: 100%;
+        height: calc(100vh - 72px);
+        background: #fff;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 24px;
+        gap: 8px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease-in-out;
+        border-top: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 999;
+        box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+      }
+      
+      .main-nav.open { transform: translateX(0); }
+      
+      .nav-link {
+        padding: 15px;
+        border-radius: 8px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      
+      .nav-link.active::after { display: none; }
+      .nav-link.active { background: #fff8f5; color: var(--primary); }
+    }
+
     @media (max-width: 768px) {
-      .track-container {
-        margin: 20px auto;
-        padding: 0 15px;
-      }
-      .track-card, .result-card {
-        padding: 20px;
-        border-radius: 12px;
-      }
+      .track-container { margin: 20px auto; padding: 0 15px; }
+      .track-card, .result-card { padding: 20px; border-radius: 12px; }
       .track-card h2 { font-size: 1.2rem; }
       .form-input { font-size: 16px; } /* جلوگیری از زوم iOS */
       .order-info-row { flex-direction: column; align-items: flex-start; gap: 2px; }
-      .order-info-row strong { color: #e63946; }
+      .order-info-row strong { color: var(--primary); }
     }
   </style>
 </head>
@@ -156,7 +251,7 @@
 
   <!-- هدر -->
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="header-inner">
       <a href="/" class="logo">
         <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
         <span class="logo-text">فست‌فود من</span>
@@ -168,11 +263,12 @@
         <a href="/track.html" class="nav-link active">پیگیری سفارش</a>
       </nav>
       <div class="header-actions">
-        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="منو"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
+  <!-- محتوای اصلی -->
   <main class="track-container">
     <div class="track-card">
       <h2>🔍 پیگیری سفارش</h2>
@@ -195,19 +291,35 @@
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/api.js"></script>
   <script>
-    // پر کردن خودکار کد پیگیری از URL
+    // ۱. پر کردن خودکار کد پیگیری از URL
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('code')) {
       document.getElementById('trackingCode').value = urlParams.get('code');
     }
 
-    // منوی موبایل
-    document.getElementById('mobileToggle')?.addEventListener('click', function() {
-      const nav = document.getElementById('mainNav');
-      const open = nav.classList.toggle('open');
-      this.classList.toggle('open', open);
-    });
+    // ۲. عملکرد منوی موبایل (همبرگری)
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mainNav = document.getElementById('mainNav');
+    
+    if (mobileToggle && mainNav) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mainNav.classList.toggle('open');
+        mobileToggle.classList.toggle('open', isOpen);
+        // جلوگیری از اسکرول صفحه وقتی منو باز است
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      });
 
+      // بستن منو با کلیک روی لینک‌ها
+      mainNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mainNav.classList.remove('open');
+          mobileToggle.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+
+    // ۳. ارسال فرم پیگیری
     document.getElementById('trackForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = document.getElementById('trackingCode').value.trim();
@@ -225,7 +337,6 @@
         if (res.success) {
           renderResult(res.data);
           resultCard.classList.add('show');
-          // اسکرول نرم به سمت نتیجه
           setTimeout(() => {
             resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 100);
@@ -240,6 +351,7 @@
       }
     });
 
+    // ۴. نمایش نتیجه در صفحه
     function renderResult(order) {
       const statusMap = {
         pending: { label: 'ثبت شده', class: 'status-pending' },
