@@ -8,25 +8,100 @@
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <style>
+    /* ============================================
+       استایل اختصاصی پنل کاربری
+       ============================================ */
+    :root {
+      --primary: #e63946;
+      --text: #1a1a1a;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Vazirmatn', sans-serif; 
+      background: #f8f9fa; 
+      color: var(--text); 
+      line-height: 1.6;
+    }
+
+    /* هدر (مشترک با سایر صفحات) */
+    .site-header { 
+      background: #fff; 
+      border-bottom: 1px solid var(--border); 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+    }
+    .header-inner { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+      height: 72px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-text { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .main-nav { display: flex; gap: 24px; align-items: center; }
+    .nav-link { 
+      text-decoration: none; 
+      color: #6b7280; 
+      font-weight: 600; 
+      padding: 8px 0; 
+      position: relative; 
+    }
+    .nav-link:hover, .nav-link.active { color: var(--primary); }
+    .nav-link.active::after { 
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; 
+      height: 3px; background: var(--primary); border-radius: 3px; 
+    }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    
+    /* دکمه همبرگری */
+    .mobile-toggle { 
+      display: none; 
+      flex-direction: column; 
+      justify-content: center; 
+      gap: 5px; 
+      width: 44px; height: 44px; 
+      padding: 10px; 
+      background: none; 
+      border: none; 
+      cursor: pointer; 
+      z-index: 1001;
+    }
+    .mobile-toggle span { 
+      display: block; height: 2.5px; background: var(--text); 
+      border-radius: 2px; transition: transform 0.3s, opacity 0.3s; 
+    }
+    .mobile-toggle.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .mobile-toggle.open span:nth-child(2) { opacity: 0; }
+    .mobile-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* ============================================
+       محتوای پنل کاربری
+       ============================================ */
     .dash-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
     .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
     .dash-title { font-size: 1.5rem; font-weight: 800; }
-    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 10px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 10px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+    .btn-logout:hover { opacity: 0.8; }
     
     .profile-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; align-items: center; gap: 20px; }
-    .avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #e63946, #ff8c42); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 800; }
+    .avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #e63946, #ff8c42); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 800; flex-shrink: 0; }
     .profile-info h3 { margin-bottom: 4px; }
-    .profile-info p { color: #6b7280; font-size: 0.9rem; }
+    .profile-info p { color: #6b7280; font-size: 0.9rem; word-break: break-all; }
 
     .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; }
 
-    .order-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border-right: 4px solid #e63946; }
+    .order-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border-right: 4px solid var(--primary); }
     .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
     .order-code { font-weight: 800; font-size: 1.1rem; }
     .order-date { color: #6b7280; font-size: 0.85rem; }
     .order-body { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .order-items-preview { color: #6b7280; font-size: 0.9rem; }
-    .order-total { font-weight: 800; color: #e63946; }
+    .order-total { font-weight: 800; color: var(--primary); }
     
     .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
     .badge-pending { background: #fef3c7; color: #92400e; }
@@ -39,10 +114,56 @@
 
     .empty-state { text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; color: #6b7280; }
     .empty-state .icon { font-size: 4rem; margin-bottom: 15px; }
+
+    /* ============================================
+       ریسپانسیو (موبایل و تبلت)
+       ============================================ */
+    @media (max-width: 992px) {
+      .mobile-toggle { display: flex; }
+      
+      .main-nav {
+        position: fixed;
+        top: 72px;
+        right: 0;
+        width: 100%;
+        height: calc(100vh - 72px);
+        background: #fff;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 24px;
+        gap: 8px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease-in-out;
+        border-top: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 999;
+        box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+      }
+      
+      .main-nav.open { transform: translateX(0); }
+      
+      .nav-link {
+        padding: 15px;
+        border-radius: 8px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      
+      .nav-link.active::after { display: none; }
+      .nav-link.active { background: #fff8f5; color: var(--primary); }
+    }
+
+    @media (max-width: 768px) {
+      .dash-container { margin: 20px auto; padding: 0 15px; }
+      .profile-card { flex-direction: column; text-align: center; padding: 20px; }
+      .dash-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+      .btn-logout { width: 100%; }
+      .order-body { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- هدر -->
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="logo">
@@ -56,11 +177,12 @@
         <a href="/dashboard.html" class="nav-link active">پنل کاربری</a>
       </nav>
       <div class="header-actions">
-        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="منو"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
+  <!-- محتوای پنل -->
   <main class="dash-container">
     <div class="dash-header">
       <h1 class="dash-title">پنل کاربری</h1>
@@ -85,6 +207,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ⚠️ مقادیر خود را از تنظیمات Supabase جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -98,6 +221,24 @@
       delivered: { label: 'تحویل داده شده', class: 'badge-delivered' },
       cancelled: { label: 'لغو شده', class: 'badge-cancelled' },
     };
+
+    // منوی موبایل
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mainNav = document.getElementById('mainNav');
+    if (mobileToggle && mainNav) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mainNav.classList.toggle('open');
+        mobileToggle.classList.toggle('open', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      });
+      mainNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mainNav.classList.remove('open');
+          mobileToggle.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+      });
+    }
 
     // بررسی وضعیت لاگین
     async function checkAuth() {
@@ -150,7 +291,7 @@
             <div class="icon">🍽️</div>
             <h3>هنوز سفارشی ثبت نکرده‌اید</h3>
             <p>می‌توانید از منوی غذاها اولین سفارش خود را ثبت کنید.</p>
-            <a href="/menu.html" class="btn btn-primary" style="margin-top: 20px;">مشاهده منو</a>
+            <a href="/menu.html" class="btn btn-primary" style="margin-top: 20px; display:inline-block;">مشاهده منو</a>
           </div>
         `;
         return;
@@ -178,13 +319,6 @@
         `;
       }).join('');
     }
-
-    // منوی موبایل
-    document.getElementById('mobileToggle')?.addEventListener('click', function() {
-      const nav = document.getElementById('mainNav');
-      const open = nav.classList.toggle('open');
-      this.classList.toggle('open', open);
-    });
 
     loadDashboard();
   </script>
