@@ -92,11 +92,70 @@
     }
     .alert-error { background: #fee2e2; color: #dc2626; }
     .alert-success { background: #d1fae5; color: #065f46; }
+
+    /* استایل پنجره پیام تأیید ایمیل */
+    .email-verify-box {
+      display: none;
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .email-verify-box .icon { font-size: 4rem; margin-bottom: 20px; }
+    .email-verify-box h2 { color: #10b981; margin-bottom: 15px; font-size: 1.4rem; }
+    .email-verify-box p { color: #6b7280; font-size: 0.95rem; line-height: 1.8; margin-bottom: 25px; }
+    
+    /* دکمه‌های عملیات */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-action-mail {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-action-mail:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-action-login {
+      background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%);
+      color: #fff;
+    }
+    .btn-action-login:hover {
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body>
 
-  <div class="auth-card">
+  <!-- فرم ثبت‌نام -->
+  <div class="auth-card" id="registerCard">
     <h2>📝 ثبت‌نام</h2>
     
     <div class="alert" id="alertBox"></div>
@@ -107,7 +166,6 @@
         <input type="text" class="form-input" id="fullName" required minlength="3" />
       </div>
       
-      <!-- فیلد جدید: شماره تلفن -->
       <div class="form-group">
         <label class="form-label">شماره تلفن همراه</label>
         <input type="tel" class="form-input" id="phone" placeholder="09xxxxxxxxx" required pattern="09[0-9]{9}" title="شماره باید با 09 شروع شود و 11 رقم باشد" />
@@ -131,9 +189,32 @@
     </div>
   </div>
 
+  <!-- پیام تأیید ایمیل -->
+  <div class="email-verify-box" id="verifyBox">
+    <div class="icon">📧</div>
+    <h2>ایمیل خود را تأیید کنید</h2>
+    <p>
+      کاربر گرامی،<br>
+      ما یک ایمیل حاوی لینک تأیید برای شما ارسال کرده‌ایم.<br>
+      لطفاً ابتدا به ایمیل خود مراجعه کرده و روی لینک تأیید کلیک کنید.<br>
+      پس از تأیید، می‌توانید وارد حساب کاربری خود شوید.
+    </p>
+    
+    <div class="action-buttons">
+      <!-- دکمه باز کردن ایمیل -->
+      <button class="btn-action btn-action-mail" onclick="openEmailApp()">
+        📬 باز کردن ایمیل
+      </button>
+      
+      <!-- دکمه رفتن به صفحه ورود -->
+      <a href="/login.html" class="btn-action btn-action-login">
+        🔐 رفتن به صفحه ورود
+      </a>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ⚠️ مقادیر خود را از تنظیمات Supabase جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -143,6 +224,26 @@
       alertBox.textContent = msg;
       alertBox.className = `alert alert-${type}`;
       alertBox.style.display = 'block';
+    }
+
+    // تابع باز کردن اپلیکیشن ایمیل
+    function openEmailApp() {
+      const email = document.getElementById('email').value.trim();
+      let mailtoUrl = 'mailto:'; // باز کردن ایمیل پیش‌فرض
+      
+      if (email.includes('@gmail.com')) {
+        mailtoUrl = 'https://mail.google.com/'; // باز کردن Gmail در مرورگر
+      } else if (email.includes('@yahoo.com')) {
+        mailtoUrl = 'https://mail.yahoo.com/';
+      } else if (email.includes('@outlook.com') || email.includes('@hotmail.com')) {
+        mailtoUrl = 'https://outlook.live.com/';
+      } else {
+        // برای سایر ایمیل‌ها، از سرویس پیش‌فرض دستگاه استفاده می‌کند
+        mailtoUrl = 'mailto:' + email; 
+      }
+
+      // باز کردن در تب جدید
+      window.open(mailtoUrl, '_blank');
     }
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
@@ -157,7 +258,6 @@
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
 
-      // اعتبارسنجی سمت کلاینت (در صورت نیاز)
       if (fullName.length < 3) {
         showAlert('نام و نام خانوادگی را کامل وارد کنید.');
         btn.disabled = false;
@@ -171,14 +271,13 @@
         return;
       }
 
-      // ثبت‌نام در Supabase
       const { data, error } = await supabaseClient.auth.signUp({
         email: email,
         password: password,
         options: {
           data: {
             full_name: fullName,
-            phone: phone // ذخیره شماره تلفن در metadata
+            phone: phone
           }
         }
       });
@@ -190,21 +289,9 @@
         return;
       }
 
-      // موفقیت
-      showAlert('ثبت‌نام با موفقیت انجام شد! در حال انتقال به پنل کاربری...', 'success');
-      
-      // اگر ایمیل تأیید شده باشد، کاربر مستقیماً وارد پنل می‌شود
-      // در غیر این صورت، به صفحه‌ای هدایت می‌شود که پیغام «ایمیل خود را تأیید کنید» را ببیند.
-      
-      setTimeout(() => {
-        if (data.session) {
-          window.location.href = '/dashboard.html';
-        } else {
-          // اگر Supabase نیاز به تأیید ایمیل داشته باشد، اینجا پیغام می‌دهیم
-          alert('ثبت‌نام موفق! لطفاً برای فعال‌سازی حساب، ایمیل خود را تأیید کنید.');
-          window.location.href = '/login.html';
-        }
-      }, 1500);
+      // موفقیت: نمایش پیام تأیید ایمیل
+      document.getElementById('registerCard').style.display = 'none';
+      document.getElementById('verifyBox').style.display = 'block';
     });
   </script>
 </body>
