@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ثبت‌نام | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <style>
+    .auth-container { max-width: 420px; margin: 60px auto; padding: 0 20px; }
+    .auth-card { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .auth-card h2 { text-align: center; margin-bottom: 25px; color: #e63946; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+    .form-input { width: 100%; padding: 12px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-family: inherit; font-size: 1rem; }
+    .form-input:focus { outline: none; border-color: #e63946; }
+    .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; border: none; border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-submit:disabled { opacity: 0.6; }
+    .auth-links { text-align: center; margin-top: 20px; font-size: 0.9rem; }
+    .auth-links a { color: #e63946; text-decoration: none; font-weight: 700; }
+    .alert { display: none; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; text-align: center; }
+    .alert-error { background: #fee2e2; color: #dc2626; }
+    .alert-success { background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>📝 ثبت‌نام</h2>
+      <div class="alert" id="alertBox"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label">نام و نام خانوادگی</label>
+          <input type="text" class="form-input" id="fullName" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ایمیل</label>
+          <input type="email" class="form-input" id="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">رمز عبور (حداقل ۶ کاراکتر)</label>
+          <input type="password" class="form-input" id="password" required minlength="6" />
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">ثبت‌نام</button>
+      </form>
+      <div class="auth-links">
+        قبلاً ثبت‌نام کرده‌اید؟ <a href="/login.html">ورود</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const alertBox = document.getElementById('alertBox');
+    function showAlert(msg, type = 'error') {
+      alertBox.textContent = msg;
+      alertBox.className = `alert alert-${type}`;
+      alertBox.style.display = 'block';
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت‌نام...';
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName } // ذخیره نام در metadata کاربر
+        }
+      });
+
+      if (error) {
+        showAlert('خطا: ' + error.message);
+        btn.disabled = false;
+        btn.textContent = 'ثبت‌نام';
+        return;
+      }
+
+      // موفقیت - انتقال به پنل کاربری یا صفحه ورود
+      showAlert('ثبت‌نام با موفقیت انجام شد! در حال انتقال...', 'success');
+      setTimeout(() => {
+        window.location.href = '/dashboard.html';
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
