@@ -144,6 +144,7 @@
   
   <script>
     // ===== تنظیمات Supabase =====
+    // ⚠️ مقادیر خود را از تنظیمات Supabase جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -162,13 +163,27 @@
       await prefillUserInfo(); // پر کردن خودکار نام و تلفن اگر لاگین کرده باشد
     });
 
-    // اگر کاربر لاگین کرده باشد، نام و ایمیل را پر می‌کنیم
+    // اگر کاربر لاگین کرده باشد، نام، تلفن و آدرس را پر می‌کنیم
     async function prefillUserInfo() {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        const user = session.user;
-        const fullName = user.user_metadata?.full_name || '';
-        if (fullName) document.getElementById('customerName').value = fullName;
+      if (!session) return; // اگر لاگین نکرده، کاری نکن
+
+      const user = session.user;
+
+      // ۱. پر کردن نام از metadata
+      const fullName = user.user_metadata?.full_name || '';
+      if (fullName) document.getElementById('customerName').value = fullName;
+
+      // ۲. پر کردن تلفن و آدرس از جدول profiles
+      const { data: profile } = await supabaseClient
+        .from('profiles')
+        .select('phone, address')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        if (profile.phone) document.getElementById('customerPhone').value = profile.phone;
+        if (profile.address) document.getElementById('customerAddress').value = profile.address;
       }
     }
 
