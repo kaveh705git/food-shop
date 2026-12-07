@@ -201,9 +201,9 @@
     </p>
     
     <div class="action-buttons">
-      <!-- دکمه باز کردن ایمیل -->
-      <button class="btn-action btn-action-mail" onclick="openEmailApp()">
-        📬 باز کردن ایمیل
+      <!-- دکمه باز کردن جیمیل -->
+      <button class="btn-action btn-action-mail" onclick="openGmail()">
+        📬 باز کردن جیمیل
       </button>
       
       <!-- دکمه رفتن به صفحه ورود -->
@@ -226,24 +226,10 @@
       alertBox.style.display = 'block';
     }
 
-    // تابع باز کردن اپلیکیشن ایمیل
-    function openEmailApp() {
-      const email = document.getElementById('email').value.trim();
-      let mailtoUrl = 'mailto:'; // باز کردن ایمیل پیش‌فرض
-      
-      if (email.includes('@gmail.com')) {
-        mailtoUrl = 'https://mail.google.com/'; // باز کردن Gmail در مرورگر
-      } else if (email.includes('@yahoo.com')) {
-        mailtoUrl = 'https://mail.yahoo.com/';
-      } else if (email.includes('@outlook.com') || email.includes('@hotmail.com')) {
-        mailtoUrl = 'https://outlook.live.com/';
-      } else {
-        // برای سایر ایمیل‌ها، از سرویس پیش‌فرض دستگاه استفاده می‌کند
-        mailtoUrl = 'mailto:' + email; 
-      }
-
-      // باز کردن در تب جدید
-      window.open(mailtoUrl, '_blank');
+    // تابع باز کردن مستقیم Gmail
+    function openGmail() {
+      // باز کردن وب‌سایت جیمیل در یک تب جدید
+      window.open('https://mail.google.com/', '_blank');
     }
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
