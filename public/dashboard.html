@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل کاربری | فست‌فود من</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <style>
+    .dash-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
+    .dash-title { font-size: 1.5rem; font-weight: 800; }
+    .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 10px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    
+    .profile-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; align-items: center; gap: 20px; }
+    .avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #e63946, #ff8c42); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 800; }
+    .profile-info h3 { margin-bottom: 4px; }
+    .profile-info p { color: #6b7280; font-size: 0.9rem; }
+
+    .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; }
+
+    .order-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; border-right: 4px solid #e63946; }
+    .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+    .order-code { font-weight: 800; font-size: 1.1rem; }
+    .order-date { color: #6b7280; font-size: 0.85rem; }
+    .order-body { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .order-items-preview { color: #6b7280; font-size: 0.9rem; }
+    .order-total { font-weight: 800; color: #e63946; }
+    
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-confirmed { background: #dbeafe; color: #1e40af; }
+    .badge-preparing { background: #e0e7ff; color: #3730a3; }
+    .badge-ready { background: #dcfce7; color: #166534; }
+    .badge-delivering { background: #fae8ff; color: #86198f; }
+    .badge-delivered { background: #d1fae5; color: #065f46; }
+    .badge-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .empty-state { text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; color: #6b7280; }
+    .empty-state .icon { font-size: 4rem; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
+        <span class="logo-text">فست‌فود من</span>
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <a href="/" class="nav-link">خانه</a>
+        <a href="/menu.html" class="nav-link">منوی غذاها</a>
+        <a href="/cart.html" class="nav-link">سبد خرید</a>
+        <a href="/dashboard.html" class="nav-link active">پنل کاربری</a>
+      </nav>
+      <div class="header-actions">
+        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-container">
+    <div class="dash-header">
+      <h1 class="dash-title">پنل کاربری</h1>
+      <button class="btn-logout" onclick="logout()">خروج از حساب</button>
+    </div>
+
+    <!-- کارت پروفایل -->
+    <div class="profile-card">
+      <div class="avatar" id="userAvatar">؟</div>
+      <div class="profile-info">
+        <h3 id="userName">در حال بارگذاری...</h3>
+        <p id="userEmail">...</p>
+      </div>
+    </div>
+
+    <!-- لیست سفارشات -->
+    <h2 class="section-title">📦 سفارشات من</h2>
+    <div id="ordersContainer">
+      <p style="text-align:center; color:#6b7280;">در حال بارگذاری سفارشات...</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const statusMap = {
+      pending: { label: 'ثبت شده', class: 'badge-pending' },
+      confirmed: { label: 'تأیید شده', class: 'badge-confirmed' },
+      preparing: { label: 'در حال آماده‌سازی', class: 'badge-preparing' },
+      ready: { label: 'آماده تحویل', class: 'badge-ready' },
+      delivering: { label: 'ارسال شده', class: 'badge-delivering' },
+      delivered: { label: 'تحویل داده شده', class: 'badge-delivered' },
+      cancelled: { label: 'لغو شده', class: 'badge-cancelled' },
+    };
+
+    // بررسی وضعیت لاگین
+    async function checkAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        window.location.href = '/login.html';
+        return null;
+      }
+      return session.user;
+    }
+
+    function logout() {
+      supabaseClient.auth.signOut().then(() => {
+        window.location.href = '/';
+      });
+    }
+
+    // نمایش اطلاعات کاربر و سفارشات
+    async function loadDashboard() {
+      const user = await checkAuth();
+      if (!user) return;
+
+      // نمایش نام و ایمیل
+      const fullName = user.user_metadata?.full_name || 'کاربر';
+      document.getElementById('userName').textContent = fullName;
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('userAvatar').textContent = fullName.charAt(0);
+
+      // دریافت سفارشات کاربر
+      const { data: orders, error } = await supabaseClient
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error(error);
+        document.getElementById('ordersContainer').innerHTML = '<p style="text-align:center; color:red;">خطا در دریافت سفارشات</p>';
+        return;
+      }
+
+      renderOrders(orders);
+    }
+
+    function renderOrders(orders) {
+      const container = document.getElementById('ordersContainer');
+      if (!orders || orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🍽️</div>
+            <h3>هنوز سفارشی ثبت نکرده‌اید</h3>
+            <p>می‌توانید از منوی غذاها اولین سفارش خود را ثبت کنید.</p>
+            <a href="/menu.html" class="btn btn-primary" style="margin-top: 20px;">مشاهده منو</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map(o => {
+        const st = statusMap[o.status] || { label: o.status, class: '' };
+        const itemsCount = o.order_items?.length || 0;
+        const itemsText = o.order_items?.slice(0, 2).map(i => i.product_name).join('، ') + (itemsCount > 2 ? ` و ${itemsCount - 2} مورد دیگر` : '');
+
+        return `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-code">${o.tracking_code}</div>
+                <div class="order-date">${new Date(o.created_at).toLocaleString('fa-IR')}</div>
+              </div>
+              <span class="badge ${st.class}">${st.label}</span>
+            </div>
+            <div class="order-body">
+              <div class="order-items-preview">${itemsText || 'بدون آیتم'}</div>
+              <div class="order-total">${Number(o.total_amount).toLocaleString('fa-IR')} تومان</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // منوی موبایل
+    document.getElementById('mobileToggle')?.addEventListener('click', function() {
+      const nav = document.getElementById('mainNav');
+      const open = nav.classList.toggle('open');
+      this.classList.toggle('open', open);
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
