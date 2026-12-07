@@ -1,8 +1,8 @@
 // public/assets/js/auth.js
 
 // ⚠️ مقادیر خود را از تنظیمات Supabase جایگزین کنید
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
 
 // بارگذاری کتابخانه Supabase (اگر قبلاً بارگذاری نشده باشد)
 if (typeof window.supabase === 'undefined') {
