@@ -21,60 +21,19 @@
     .summary-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-5); position: sticky; top: 100px; }
     .summary-row { display: flex; justify-content: space-between; margin-bottom: var(--space-3); font-size: 0.95rem; }
     .summary-row.total { font-weight: 800; font-size: 1.1rem; border-top: 1px dashed var(--color-border); padding-top: var(--space-3); margin-top: var(--space-3); }
-    @media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } }
-
-        /* ============================================
-       تنظیمات ریسپانسیو برای موبایل و تبلت
-       ============================================ */
     
-    /* تبلت */
+    /* ریسپانسیو موبایل */
     @media (max-width: 992px) {
-      .cart-layout {
-        grid-template-columns: 1fr; /* یک ستونه می‌شود */
-      }
-      .summary-card {
-        position: static; /* از حالت چسبنده خارج می‌شود */
-        margin-top: var(--space-4);
-      }
+      .cart-layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; margin-top: var(--space-4); }
     }
-
-    /* موبایل */
     @media (max-width: 768px) {
-      .cart-item {
-        flex-wrap: wrap; /* اجازه می‌دهد آیتم‌ها در خط جدید بروند */
-        position: relative;
-        padding-bottom: 50px; /* فضا برای دکمه حذف */
-      }
-      .cart-item img {
-        width: 60px;
-        height: 60px;
-      }
-      .cart-item-info {
-        flex: 1 1 calc(100% - 80px); /* عرض کامل منهای عکس */
-        margin-bottom: 10px;
-      }
-      .qty-controls {
-        margin-right: auto; /* چپ‌چین شدن کنترل تعداد */
-      }
-      .btn-ghost.btn-sm {
-        position: absolute;
-        bottom: 10px;
-        left: 10px;
-        background: #fee2e2;
-        color: #dc2626;
-        padding: 4px 12px;
-        font-size: 0.75rem;
-      }
-      .summary-card {
-        padding: var(--space-4);
-      }
-      .form-input, .form-textarea {
-        font-size: 16px; /* جلوگیری از زوم خودکار در iOS */
-      }
-      .btn-lg {
-        padding: 14px;
-        font-size: 1rem;
-      }
+      .cart-item { flex-wrap: wrap; position: relative; padding-bottom: 50px; }
+      .cart-item img { width: 60px; height: 60px; }
+      .cart-item-info { flex: 1 1 calc(100% - 80px); margin-bottom: 10px; }
+      .qty-controls { margin-right: auto; }
+      .btn-ghost.btn-sm { position: absolute; bottom: 10px; left: 10px; background: #fee2e2; color: #dc2626; padding: 4px 12px; font-size: 0.75rem; }
+      .form-input, .form-textarea { font-size: 16px; }
     }
   </style>
 </head>
@@ -91,6 +50,7 @@
         <a href="/" class="nav-link">خانه</a>
         <a href="/menu.html" class="nav-link">منوی غذاها</a>
         <a href="/cart.html" class="nav-link active">سبد خرید</a>
+        <a href="/dashboard.html" class="nav-link">پنل کاربری</a>
       </nav>
       <div class="header-actions">
         <a href="/track.html" class="btn-track"><span>پیگیری</span></a>
@@ -175,25 +135,44 @@
     </div>
   </main>
 
+  <!-- اسکریپت‌ها -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/cart.js"></script>
   
   <script>
-    // کدهای منوی موبایل
+    // ===== تنظیمات Supabase =====
+    const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // منوی موبایل
     document.getElementById('mobileToggle')?.addEventListener('click', function() {
       const nav = document.getElementById('mainNav');
       const open = nav.classList.toggle('open');
       this.classList.toggle('open', open);
     });
 
-    // نمایش سبد خرید هنگام لود صفحه
-    document.addEventListener('DOMContentLoaded', () => {
+    // راه‌اندازی اولیه
+    document.addEventListener('DOMContentLoaded', async () => {
       renderCart();
       setupDeliveryChange();
+      await prefillUserInfo(); // پر کردن خودکار نام و تلفن اگر لاگین کرده باشد
     });
 
+    // اگر کاربر لاگین کرده باشد، نام و ایمیل را پر می‌کنیم
+    async function prefillUserInfo() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        const user = session.user;
+        const fullName = user.user_metadata?.full_name || '';
+        if (fullName) document.getElementById('customerName').value = fullName;
+      }
+    }
+
+    // نمایش سبد خرید
     function renderCart() {
       const container = document.getElementById('cartItemsContainer');
       const items = Cart.read();
@@ -256,7 +235,7 @@
       document.getElementById('totalText').textContent = formatPrice(total) + ' تومان';
     }
 
-    // تابع اصلی ثبت سفارش
+    // ثبت سفارش
     async function handleOrderSubmit(event) {
       event.preventDefault();
 
@@ -282,6 +261,13 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'در حال ثبت...';
 
+      // چک کردن لاگین بودن کاربر
+      let userId = null;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        userId = session.user.id;
+      }
+
       const payload = {
         customer_name: name,
         customer_phone: phone,
@@ -289,6 +275,7 @@
         delivery_method: deliveryMethod,
         payment_method: paymentMethod,
         customer_note: note,
+        user_id: userId, // ارسال شناسه کاربر به Worker
         items: items.map(i => ({
           product_id: i.product_id,
           quantity: i.quantity,
@@ -302,7 +289,6 @@
 
         if (res.success) {
           Cart.clear();
-          // نمایش پنجره موفقیت به جای alert
           showSuccessModal(res.tracking_code);
         } else {
           alert('خطا در ثبت سفارش: ' + (res.message || 'مشکل نامشخص'));
@@ -317,7 +303,7 @@
       }
     }
 
-    // توابع مربوط به پنجره موفقیت
+    // پنجره موفقیت
     function showSuccessModal(trackingCode) {
       const modalHtml = `
         <div id="successModal" style="
@@ -349,12 +335,19 @@
             ">📋 کپی کردن کد</button>
 
             <button onclick="window.location.href='/track.html?code=${trackingCode}'" style="
+              width: 100%; padding: 12px; margin-bottom: 10px;
+              background: #f3f4f6; color: #374151; border: none;
+              border-radius: 10px; font-family: inherit; font-weight: 700;
+              cursor: pointer; font-size: 0.95rem;
+            ">🔍 رفتن به صفحه پیگیری</button>
+
+            <button onclick="window.location.href='/dashboard.html'" style="
               width: 100%; padding: 12px;
               background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%);
               color: #fff; border: none; border-radius: 10px;
               font-family: inherit; font-weight: 700; cursor: pointer;
               font-size: 0.95rem;
-            ">🔍 رفتن به صفحه پیگیری</button>
+            ">👤 پنل کاربری</button>
           </div>
         </div>
       `;
