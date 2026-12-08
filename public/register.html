@@ -109,7 +109,7 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .email-verify-box .icon { font-size: 4rem; margin-bottom: 20px; }
+    .email-verify-box .icon { font-size: 4rem; margin-bottom: 20px; color: var(--primary); }
     .email-verify-box h2 { color: #10b981; margin-bottom: 15px; font-size: 1.4rem; }
     .email-verify-box p { color: #6b7280; font-size: 0.95rem; line-height: 1.8; margin-bottom: 25px; }
     
@@ -156,7 +156,7 @@
 
   <!-- فرم ثبت‌نام -->
   <div class="auth-card" id="registerCard">
-    <h2>📝 ثبت‌نام</h2>
+    <h2>ثبت‌نام</h2>
     
     <div class="alert" id="alertBox"></div>
     
@@ -191,7 +191,7 @@
 
   <!-- پیام تأیید ایمیل -->
   <div class="email-verify-box" id="verifyBox">
-    <div class="icon">📧</div>
+    <div class="icon">✉️</div>
     <h2>ایمیل خود را تأیید کنید</h2>
     <p>
       کاربر گرامی،<br>
@@ -200,23 +200,13 @@
       پس از تأیید، می‌توانید وارد حساب کاربری خود شوید.
     </p>
     
-<a href="intent://mail.google.com/mail/u/0/#inbox#Intent;scheme=https;package=com.google.android.gm;end"
-   style="
-   display:inline-block;
-   background:#D93025;
-   color:white;
-   padding:14px 25px;
-   border-radius:10px;
-   text-decoration:none;
-   font-size:18px;
-   font-weight:bold;
-   ">
-   📩 ورود به جیمیل
-</a>
+    <div class="action-buttons">
+      <button class="btn-action btn-action-mail" onclick="openGmail()">
+        باز کردن جیمیل
+      </button>
       
-      <!-- دکمه رفتن به صفحه ورود -->
       <a href="/login.html" class="btn-action btn-action-login">
-        🔐 رفتن به صفحه ورود
+        رفتن به صفحه ورود
       </a>
     </div>
   </div>
@@ -234,9 +224,7 @@
       alertBox.style.display = 'block';
     }
 
-    // تابع باز کردن مستقیم Gmail
     function openGmail() {
-      // باز کردن وب‌سایت جیمیل در یک تب جدید
       window.open('https://mail.google.com/', '_blank');
     }
 
@@ -283,7 +271,6 @@
         return;
       }
 
-      // موفقیت: نمایش پیام تأیید ایمیل
       document.getElementById('registerCard').style.display = 'none';
       document.getElementById('verifyBox').style.display = 'block';
     });
