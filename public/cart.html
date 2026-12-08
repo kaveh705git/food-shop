@@ -9,20 +9,93 @@
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/responsive.css" />
   <style>
-    .cart-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6); margin-top: var(--space-6); }
-    .cart-item { display: flex; gap: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); margin-bottom: var(--space-3); align-items: center; }
-    .cart-item img { width: 80px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; }
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+    }
+    .cart-item {
+      display: flex;
+      gap: var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      align-items: center;
+    }
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+    }
     .cart-item-info { flex: 1; }
     .cart-item-title { font-weight: 700; margin-bottom: 4px; }
     .cart-item-price { font-size: 0.9rem; color: var(--color-primary); }
-    .qty-controls { display: flex; align-items: center; gap: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 4px; }
-    .qty-btn { width: 30px; height: 30px; border-radius: 50%; background: var(--color-bg-alt); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-primary); cursor: pointer; border: none; }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--color-bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--color-primary);
+      cursor: pointer;
+      border: none;
+    }
     .qty-btn:hover { background: var(--color-primary); color: #fff; }
-    .summary-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-5); position: sticky; top: 100px; }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: var(--space-3); font-size: 0.95rem; }
-    .summary-row.total { font-weight: 800; font-size: 1.1rem; border-top: 1px dashed var(--color-border); padding-top: var(--space-3); margin-top: var(--space-3); }
+    .summary-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+      position: sticky;
+      top: 100px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+      font-size: 0.95rem;
+    }
+    .summary-row.total {
+      font-weight: 800;
+      font-size: 1.1rem;
+      border-top: 1px dashed var(--color-border);
+      padding-top: var(--space-3);
+      margin-top: var(--space-3);
+    }
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; padding: 20px;
+    }
+    .modal-content {
+      background: #fff; border-radius: 20px; padding: 30px;
+      max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .tracking-code-display {
+      background: #f3f4f6; border-radius: 10px; padding: 15px;
+      font-size: 1.5rem; font-weight: 800; letter-spacing: 2px;
+      color: #1a1a1a; margin-bottom: 20px; user-select: all;
+      direction: ltr;
+    }
     
-    /* ریسپانسیو موبایل */
+    /* ریسپانسیو */
     @media (max-width: 992px) {
       .cart-layout { grid-template-columns: 1fr; }
       .summary-card { position: static; margin-top: var(--space-4); }
@@ -53,14 +126,21 @@
         <a href="/dashboard.html" class="nav-link">پنل کاربری</a>
       </nav>
       <div class="header-actions">
-        <a href="/track.html" class="btn-track"><span>پیگیری</span></a>
+        <a href="/login.html" id="userAuthBtn" class="btn-user-auth">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="userAuthText">ورود / ثبت‌نام</span>
+        </a>
+        <a href="/track.html" class="btn-track">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>پیگیری</span>
+        </a>
         <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
   <main class="container section" style="padding-top: var(--space-6);">
-    <h1 class="section-title">🛒 سبد خرید شما</h1>
+    <h1 class="section-title">سبد خرید شما</h1>
     
     <div class="cart-layout">
       <!-- ستون سمت راست: اقلام سبد -->
@@ -160,21 +240,17 @@
     document.addEventListener('DOMContentLoaded', async () => {
       renderCart();
       setupDeliveryChange();
-      await prefillUserInfo(); // پر کردن خودکار نام و تلفن اگر لاگین کرده باشد
+      await prefillUserInfo();
     });
 
-    // اگر کاربر لاگین کرده باشد، نام، تلفن و آدرس را پر می‌کنیم
     async function prefillUserInfo() {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) return; // اگر لاگین نکرده، کاری نکن
+      if (!session) return;
 
       const user = session.user;
-
-      // ۱. پر کردن نام از metadata
       const fullName = user.user_metadata?.full_name || '';
       if (fullName) document.getElementById('customerName').value = fullName;
 
-      // ۲. پر کردن تلفن و آدرس از جدول profiles
       const { data: profile } = await supabaseClient
         .from('profiles')
         .select('phone, address')
@@ -187,7 +263,6 @@
       }
     }
 
-    // نمایش سبد خرید
     function renderCart() {
       const container = document.getElementById('cartItemsContainer');
       const items = Cart.read();
@@ -250,7 +325,6 @@
       document.getElementById('totalText').textContent = formatPrice(total) + ' تومان';
     }
 
-    // ثبت سفارش
     async function handleOrderSubmit(event) {
       event.preventDefault();
 
@@ -276,12 +350,9 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'در حال ثبت...';
 
-      // چک کردن لاگین بودن کاربر
       let userId = null;
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        userId = session.user.id;
-      }
+      if (session) userId = session.user.id;
 
       const payload = {
         customer_name: name,
@@ -290,7 +361,7 @@
         delivery_method: deliveryMethod,
         payment_method: paymentMethod,
         customer_note: note,
-        user_id: userId, // ارسال شناسه کاربر به Worker
+        user_id: userId,
         items: items.map(i => ({
           product_id: i.product_id,
           quantity: i.quantity,
@@ -318,51 +389,21 @@
       }
     }
 
-    // پنجره موفقیت
     function showSuccessModal(trackingCode) {
       const modalHtml = `
-        <div id="successModal" style="
-          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-          background: rgba(0,0,0,0.6);
-          display: flex; align-items: center; justify-content: center;
-          z-index: 9999; padding: 20px;
-        ">
-          <div style="
-            background: #fff; border-radius: 20px; padding: 30px;
-            max-width: 400px; width: 100%; text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-          ">
+        <div id="successModal" class="modal-overlay">
+          <div class="modal-content">
             <div style="font-size: 3rem; margin-bottom: 15px;">✅</div>
             <h2 style="margin-bottom: 10px; color: #10b981;">سفارش شما ثبت شد!</h2>
             <p style="color: #6b7280; margin-bottom: 20px;">کد پیگیری شما:</p>
             
-            <div style="
-              background: #f3f4f6; border-radius: 10px; padding: 15px;
-              font-size: 1.5rem; font-weight: 800; letter-spacing: 2px;
-              color: #1a1a1a; margin-bottom: 20px; user-select: all;
-            " id="trackingCodeText">${trackingCode}</div>
+            <div class="tracking-code-display" id="trackingCodeText">${trackingCode}</div>
 
-            <button onclick="copyCode('${trackingCode}')" style="
-              width: 100%; padding: 12px; margin-bottom: 10px;
-              background: #e0e7ff; color: #3730a3; border: none;
-              border-radius: 10px; font-family: inherit; font-weight: 700;
-              cursor: pointer; font-size: 0.95rem;
-            ">📋 کپی کردن کد</button>
+            <button onclick="copyCode('${trackingCode}')" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #e0e7ff; color: #3730a3; border: none; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.95rem;">کپی کردن کد</button>
 
-            <button onclick="window.location.href='/track.html?code=${trackingCode}'" style="
-              width: 100%; padding: 12px; margin-bottom: 10px;
-              background: #f3f4f6; color: #374151; border: none;
-              border-radius: 10px; font-family: inherit; font-weight: 700;
-              cursor: pointer; font-size: 0.95rem;
-            ">🔍 رفتن به صفحه پیگیری</button>
+            <button onclick="window.location.href='/track.html?code=${trackingCode}'" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #f3f4f6; color: #374151; border: none; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.95rem;">رفتن به صفحه پیگیری</button>
 
-            <button onclick="window.location.href='/dashboard.html'" style="
-              width: 100%; padding: 12px;
-              background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%);
-              color: #fff; border: none; border-radius: 10px;
-              font-family: inherit; font-weight: 700; cursor: pointer;
-              font-size: 0.95rem;
-            ">👤 پنل کاربری</button>
+            <button onclick="window.location.href='/dashboard.html'" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; border: none; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.95rem;">پنل کاربری</button>
           </div>
         </div>
       `;
