@@ -43,7 +43,7 @@
       font-size: 0.9rem;
     }
 
-    /* ===== منوی ناوبری (دسکتاپ) ===== */
+    /* ===== منوی ناوبری ===== */
     .admin-nav {
       display: flex;
       gap: 10px;
@@ -73,7 +73,7 @@
 
     /* ===== کانتینر اصلی ===== */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-    .page-title { margin-bottom: 25px; font-size: 1.5rem; }
+    .page-title { margin-bottom: 25px; font-size: 1.5rem; font-weight: 800; }
 
     /* ===== کارت‌های آمار ===== */
     .stats-grid {
@@ -90,6 +90,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      border: 1px solid #e5e7eb;
     }
     .stat-card .label { font-size: 0.9rem; color: #6b7280; font-weight: 600; }
     .stat-card .value { font-size: 2rem; font-weight: 800; color: #e63946; }
@@ -101,19 +102,18 @@
       padding: 40px;
       text-align: center;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #e5e7eb;
     }
-    .welcome-box h2 { margin-bottom: 10px; }
+    .welcome-box h2 { margin-bottom: 10px; font-weight: 800; }
     .welcome-box p { color: #6b7280; }
-    .welcome-box .icon { font-size: 3rem; margin-bottom: 15px; }
 
     /* ============================================
        ریسپانسیو (موبایل و تبلت)
        ============================================ */
     @media (max-width: 992px) {
-      .admin-nav { display: none; } /* مخفی کردن منو در حالت عادی */
+      .admin-nav { display: none; }
       .mobile-menu-btn { display: block; }
       
-      /* منوی موبایل */
       .admin-nav.show {
         display: flex;
         flex-direction: column;
@@ -184,7 +184,6 @@
     </div>
 
     <div class="welcome-box">
-      <div class="icon">👋</div>
       <h2>به پنل مدیریت خوش آمدید</h2>
       <p>از منوی بالا می‌توانید به بخش‌های مختلف مدیریتی دسترسی داشته باشید.</p>
     </div>
@@ -205,12 +204,10 @@
       window.location.href = '/admin/login.html';
     }
 
-    // تابع باز و بسته کردن منوی موبایل
     function toggleMobileMenu() {
       document.getElementById('adminNav').classList.toggle('show');
     }
 
-    // بارگذاری آمار
     document.addEventListener('DOMContentLoaded', async () => {
       try {
         const { count: totalOrders } = await supabaseClient.from('orders').select('*', { count: 'exact', head: true });
