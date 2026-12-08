@@ -9,6 +9,8 @@
     :root { --primary: #e63946; --text: #1a1a1a; --border: #e5e7eb; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: var(--text); line-height: 1.6; }
+    
+    /* هدر */
     .site-header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
     .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 20px; height: 72px; display: flex; align-items: center; justify-content: space-between; }
     .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
@@ -24,6 +26,7 @@
     .mobile-toggle.open span:nth-child(2) { opacity: 0; }
     .mobile-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
+    /* محتوای پیگیری */
     .track-container { max-width: 600px; margin: 40px auto; padding: 0 20px; }
     .track-card { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
     .track-card h2 { text-align: center; margin-bottom: 25px; color: var(--primary); }
@@ -34,6 +37,7 @@
     .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; border: none; border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    /* نتیجه */
     .result-card { display: none; margin-top: 30px; background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); animation: fadeIn 0.4s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .result-card.show { display: block; }
@@ -104,7 +108,7 @@
 
   <main class="track-container">
     <div class="track-card">
-      <h2>🔍 پیگیری سفارش</h2>
+      <h2>پیگیری سفارش</h2>
       <form id="trackForm">
         <div class="form-group">
           <label class="form-label">کد پیگیری</label>
