@@ -22,8 +22,8 @@
 
     /* کانتینر و جدول */
     .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-    .page-title { margin-bottom: 20px; font-size: 1.5rem; }
-    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; }
+    .page-title { margin-bottom: 20px; font-size: 1.5rem; font-weight: 800; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; border: 1px solid #e5e7eb; }
     .table-responsive { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; background: #fff; }
     th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e5e7eb; }
@@ -44,7 +44,7 @@
     .btn { padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; font-size: 0.8rem; transition: opacity 0.2s; }
     .btn:hover { opacity: 0.8; }
     .btn-danger { background: #fee2e2; color: #dc2626; }
-    .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; font-size: 0.85rem; }
+    .select-status { padding: 6px; border-radius: 6px; border: 1px solid #e5e7eb; font-family: inherit; font-size: 0.85rem; background: #fff; }
 
     /* ============================================
        ریسپانسیو (موبایل و تبلت)
@@ -106,6 +106,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ⚠️ مقادیر خود را جایگزین کنید
     const SUPABASE_URL = 'https://kbwcofcrjktmezrljbkm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xZ8UCuL1Chljx_ND6D_aVQ_OqbURuIl';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
