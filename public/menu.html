@@ -9,13 +9,65 @@
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/responsive.css" />
   <style>
-    .menu-layout { display: grid; grid-template-columns: 250px 1fr; gap: var(--space-6); margin-top: var(--space-4); }
-    .sidebar-cat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); position: sticky; top: 100px; }
-    .cat-list { list-style: none; padding: 0; margin: 0; }
-    .cat-list li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); cursor: pointer; margin-bottom: var(--space-1); transition: background var(--t-fast); }
-    .cat-list li:hover { background: var(--color-bg-alt); }
-    .cat-list li.active { background: var(--grad-primary); color: #fff; font-weight: 700; }
-    @media (max-width: 768px) { .menu-layout { grid-template-columns: 1fr; } .sidebar-cat { position: static; } }
+    .menu-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: var(--space-6);
+      margin-top: var(--space-4);
+    }
+    .sidebar-cat {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      position: sticky;
+      top: 100px;
+      height: fit-content;
+    }
+    .cat-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .cat-list li {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-bottom: var(--space-1);
+      transition: all var(--t-fast);
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+    .cat-list li:hover {
+      background: var(--color-bg-alt);
+      color: var(--color-primary);
+    }
+    .cat-list li.active {
+      background: var(--grad-primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    @media (max-width: 768px) {
+      .menu-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-cat {
+        position: static;
+        margin-bottom: var(--space-4);
+      }
+      .cat-list {
+        display: flex;
+        overflow-x: auto;
+        gap: var(--space-2);
+        padding-bottom: var(--space-2);
+      }
+      .cat-list li {
+        white-space: nowrap;
+        margin-bottom: 0;
+        border: 1px solid var(--color-border);
+      }
+    }
   </style>
 </head>
 <body>
@@ -37,23 +89,31 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span id="userAuthText">ورود / ثبت‌نام</span>
         </a>
-        <a href="/track.html" class="btn-track"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>پیگیری</span></a>
+        <a href="/track.html" class="btn-track">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>پیگیری</span>
+        </a>
         <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
   <main class="container section">
-    <h1 class="section-title">🍔 منوی کامل غذاها</h1>
+    <h1 class="section-title">منوی کامل غذاها</h1>
+    
     <div class="menu-layout">
       <aside class="sidebar-cat">
-        <h3 style="margin-bottom: var(--space-3);">دسته‌بندی‌ها</h3>
+        <h3 style="margin-bottom: var(--space-3); font-size: 1.1rem;">دسته‌بندی‌ها</h3>
         <ul class="cat-list" id="categorySidebar">
           <li class="active" data-cat="all">همه محصولات</li>
+          <!-- دسته‌بندی‌ها توسط JS پر می‌شود -->
         </ul>
       </aside>
+
       <div>
-        <div class="products-grid" id="menuProductsGrid"></div>
+        <div class="products-grid" id="menuProductsGrid">
+          <!-- محصولات توسط JS پر می‌شود -->
+        </div>
       </div>
     </div>
   </main>
@@ -62,6 +122,7 @@
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
     <span class="cart-badge" id="cartBadge">0</span>
   </a>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="/assets/js/config.js"></script>
