@@ -8,9 +8,10 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
-    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     .header h1 { font-size: 1.2rem; color: #e63946; }
-    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 350px 1fr; gap: 30px; }
+    
     .card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
     .card h2 { font-size: 1.1rem; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; color: #374151; }
     
@@ -20,31 +21,39 @@
     .form-input:focus { outline: none; border-color: #e63946; }
     
     .color-picker-wrapper { display: flex; gap: 10px; }
-    .color-picker-wrapper input[type="color"] { width: 50px; height: 42px; border: none; border-radius: 8px; cursor: pointer; }
+    .color-picker-wrapper input[type="color"] { width: 50px; height: 42px; border: none; border-radius: 8px; cursor: pointer; padding: 0; }
     
     .btn { padding: 12px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; width: 100%; margin-top: 10px; transition: opacity 0.2s; }
     .btn-primary { background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; }
     .btn-primary:hover { opacity: 0.9; }
-    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-secondary { background: #e5e7eb; color: #374151; margin-top: 5px; font-size: 0.85rem; padding: 8px; }
     
-    .output-area { margin-top: 20px; }
-    .output-area textarea { width: 100%; height: 400px; padding: 15px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: monospace; font-size: 0.85rem; direction: ltr; text-align: left; background: #1e1e1e; color: #d4d4d4; }
+    .output-area { margin-bottom: 25px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+    .output-header { background: #f8f9fa; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; }
+    .output-header span { font-weight: 700; font-size: 0.9rem; color: #374151; }
+    .output-buttons { display: flex; gap: 8px; }
+    .btn-copy { background: #dbeafe; color: #2563eb; border: none; padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .btn-download { background: #dcfce7; color: #166534; border: none; padding: 6px 12px; border-radius: 6px; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
     
-    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    .output-area textarea { width: 100%; height: 300px; padding: 15px; border: none; font-family: monospace; font-size: 0.85rem; direction: ltr; text-align: left; background: #1e1e1e; color: #d4d4d4; resize: vertical; }
+    
+    .toast { display: none; position: fixed; bottom: 20px; left: 20px; background: #10b981; color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: 700; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    
+    @media (max-width: 992px) { .container { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
   <header class="header">
-    <h1>مولد سایت فروشگاهی</h1>
-    <a href="/" style="text-decoration: none; color: #6b7280; font-weight: 600;">بازگشت به سایت</a>
+    <h1>مولد کدهای فروشگاه</h1>
+    <a href="/admin/index.html" style="text-decoration: none; color: #6b7280; font-weight: 600;">بازگشت به پنل</a>
   </header>
 
   <div class="container">
     <!-- ستون تنظیمات -->
     <div>
       <div class="card">
-        <h2>تنظیمات برند</h2>
+        <h2>اطلاعات برند</h2>
         <div class="form-group">
           <label class="form-label">نام فروشگاه</label>
           <input type="text" class="form-input" id="siteName" value="فست‌فود من" />
@@ -57,10 +66,8 @@
           <label class="form-label">آدرس</label>
           <input type="text" class="form-input" id="address" value="تهران، خیابان ولیعصر" />
         </div>
-      </div>
-
-      <div class="card" style="margin-top: 20px;">
-        <h2>تنظیمات رنگ</h2>
+        
+        <h2 style="margin-top: 25px;">تنظیمات رنگ</h2>
         <div class="form-group">
           <label class="form-label">رنگ اصلی</label>
           <div class="color-picker-wrapper">
@@ -75,44 +82,36 @@
             <input type="text" class="form-input" id="accentColorText" value="#ff8c42" />
           </div>
         </div>
-      </div>
 
-      <div class="card" style="margin-top: 20px;">
-        <h2>دیتابیس</h2>
+        <h2 style="margin-top: 25px;">تنظیمات فنی (اختیاری)</h2>
         <div class="form-group">
-          <label class="form-label">آدرس Supabase (URL)</label>
+          <label class="form-label">آدرس Supabase</label>
           <input type="text" class="form-input" id="supabaseUrl" placeholder="https://xxx.supabase.co" />
         </div>
         <div class="form-group">
           <label class="form-label">کلید Anon</label>
           <input type="text" class="form-input" id="supabaseAnonKey" placeholder="eyJhbGci..." />
         </div>
-      </div>
+        <div class="form-group">
+          <label class="form-label">آدرس Cloudflare Worker</label>
+          <input type="text" class="form-input" id="workerUrl" placeholder="https://api.yourdomain.com" />
+        </div>
 
-      <button class="btn btn-primary" onclick="generateCode()">تولید کدها</button>
+        <button class="btn btn-primary" onclick="generateAllCodes()" style="margin-top: 20px;">تولید همه کدها</button>
+      </div>
     </div>
 
     <!-- ستون خروجی -->
-    <div class="card">
-      <h2>کدهای تولید شده</h2>
-      <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 10px;">کدهای زیر را در پروژه جدید خود کپی کنید.</p>
-      
-      <div class="output-area">
-        <label class="form-label">۱. فایل SQL (برای Supabase)</label>
-        <textarea id="sqlOutput" readonly></textarea>
-      </div>
-
-      <div class="output-area">
-        <label class="form-label">۲. کد Worker (برای Cloudflare)</label>
-        <textarea id="workerOutput" readonly></textarea>
-      </div>
-
-      <div class="output-area">
-        <label class="form-label">۳. فایل `config.js` (برای سایت)</label>
-        <textarea id="configOutput" readonly></textarea>
+    <div>
+      <div id="outputContainer">
+        <div class="card" style="text-align: center; color: #6b7280;">
+          <p>برای مشاهده کدها، تنظیمات را وارد کرده و روی دکمه «تولید همه کدها» کلیک کنید.</p>
+        </div>
       </div>
     </div>
   </div>
+
+  <div class="toast" id="toast">کد در حافظه کپی شد!</div>
 
   <script>
     // همگام‌سازی Picker و Text
@@ -129,7 +128,29 @@
       document.getElementById('accentColorPicker').value = e.target.value;
     });
 
-    function generateCode() {
+    // تابع کپی
+    function copyToClipboard(elementId) {
+      const el = document.getElementById(elementId);
+      el.select();
+      document.execCommand('copy');
+      
+      const toast = document.getElementById('toast');
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 2000);
+    }
+
+    // تابع دانلود
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function generateAllCodes() {
       const siteName = document.getElementById('siteName').value.trim();
       const phone = document.getElementById('phoneNumber').value.trim();
       const address = document.getElementById('address').value.trim();
@@ -137,11 +158,63 @@
       const accent = document.getElementById('accentColorText').value.trim();
       const supabaseUrl = document.getElementById('supabaseUrl').value.trim() || 'YOUR_SUPABASE_URL';
       const supabaseAnonKey = document.getElementById('supabaseAnonKey').value.trim() || 'YOUR_SUPABASE_ANON_KEY';
+      const workerUrl = document.getElementById('workerUrl').value.trim() || 'https://api.your-domain.com';
 
-      // ۱. تولید کد SQL
-      const sqlCode = `
--- کد SQL برای پروژه جدید (${siteName})
+      const container = document.getElementById('outputContainer');
+      container.innerHTML = ''; // پاک کردن خروجی قبلی
+
+      // -----------------------------------------------------
+      // ۱. تولید فایل config.js
+      // -----------------------------------------------------
+      const configJs = `window.APP_CONFIG = {
+  API_BASE: '${workerUrl}',
+  SUPABASE_URL: '${supabaseUrl}',
+  SUPABASE_ANON_KEY: '${supabaseAnonKey}',
+  BRAND_NAME: '${siteName}',
+  PRIMARY_COLOR: '${primary}',
+  ACCENT_COLOR: '${accent}',
+  PHONE: '${phone}',
+  ADDRESS: '${address}',
+  CART_STORAGE_KEY: '${siteName.replace(/\\s/g, '_')}_cart_v1',
+  CURRENCY: 'تومان',
+};
+
+window.formatPrice = function (num) {
+  const n = Number(num) || 0;
+  return n.toLocaleString('fa-IR');
+};
+
+window.formatPriceWithUnit = function (num) {
+  return formatPrice(num) + ' ' + (window.APP_CONFIG.CURRENCY);
+};`;
+      
+      addOutputBlock('فایل: assets/js/config.js', 'configJs', configJs, 'config.js');
+
+      // -----------------------------------------------------
+      // ۲. تولید فایل theme-loader.js
+      // -----------------------------------------------------
+      const themeLoaderJs = `// اعمال تنظیمات ظاهری در همه صفحات
+document.addEventListener('DOMContentLoaded', () => {
+  const config = window.APP_CONFIG;
+  if (!config) return;
+
+  document.documentElement.style.setProperty('--color-primary', config.PRIMARY_COLOR);
+  document.documentElement.style.setProperty('--color-accent', config.ACCENT_COLOR);
+  document.documentElement.style.setProperty('--grad-primary', \`linear-gradient(135deg, \${config.PRIMARY_COLOR} 0%, \${config.ACCENT_COLOR} 100%)\`);
+
+  document.querySelectorAll('.logo-text').forEach(el => el.textContent = config.BRAND_NAME);
+  document.title = document.title.replace('فست‌فود من', config.BRAND_NAME);
+});`;
+      
+      addOutputBlock('فایل: assets/js/theme-loader.js', 'themeLoaderJs', themeLoaderJs, 'theme-loader.js');
+
+      // -----------------------------------------------------
+      // ۳. تولید فایل SQL
+      // -----------------------------------------------------
+      const sqlCode = `-- ============================================================
+-- کد SQL برای پروژه: ${siteName}
 -- این کد را در SQL Editor در Supabase اجرا کنید.
+-- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -179,66 +252,142 @@ CREATE TABLE IF NOT EXISTS public.orders (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- ... (بقیه جداول مشابه کد اصلی)
--- اطلاعات فروشگاه
-INSERT INTO public.store_settings (store_name, phone, address) 
-VALUES ('${siteName}', '${phone}', '${address}')
-ON CONFLICT (id) DO UPDATE SET store_name = '${siteName}', phone = '${phone}', address = '${address}';
-      `;
-      document.getElementById('sqlOutput').value = sqlCode;
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name TEXT,
+  phone VARCHAR(15),
+  address TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
 
-      // ۲. تولید کد Worker (فقط بخش تنظیمات ظاهری)
-      const workerCode = `
-// فایل Worker برای ${siteName}
-// مقادیر زیر را در متغیرهای محیطی Cloudflare تنظیم کنید.
+CREATE TABLE IF NOT EXISTS public.store_settings (
+    id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    store_name TEXT DEFAULT '${siteName}',
+    phone VARCHAR(15) DEFAULT '${phone}',
+    address TEXT DEFAULT '${address}',
+    delivery_fee NUMERIC(12, 0) DEFAULT 30000,
+    min_order_amount NUMERIC(12, 0) DEFAULT 100000,
+    is_ordering_enabled BOOLEAN DEFAULT true
+);
+
+-- درج تنظیمات اولیه
+INSERT INTO public.store_settings (id, store_name, phone, address) 
+VALUES (1, '${siteName}', '${phone}', '${address}')
+ON CONFLICT (id) DO UPDATE SET 
+  store_name = '${siteName}', 
+  phone = '${phone}', 
+  address = '${address}';
+`;
+
+      addOutputBlock('فایل: schema.sql (برای Supabase)', 'sqlCode', sqlCode, 'schema.sql');
+
+      // -----------------------------------------------------
+      // ۴. تولید فایل Cloudflare Worker
+      // -----------------------------------------------------
+      const workerCode = `// ============================================================
+// Cloudflare Worker - ${siteName}
+// این کد را در Cloudflare Workers کپی کنید.
+// ============================================================
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const method = request.method;
 
-    // تنظیمات CORS
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     };
 
-    if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+    if (method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-    // نمونه: بازگشت اطلاعات فروشگاه
-    if (path === '/api/settings') {
-      return new Response(JSON.stringify({
-        store_name: '${siteName}',
-        phone: '${phone}',
-        address: '${address}',
-        primary_color: '${primary}',
-        accent_color: '${accent}'
-      }), { headers: corsHeaders });
+    const sbUrl = env.SUPABASE_URL;
+    const sbKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+    async function sbReq(endpoint, method = 'GET', body = null) {
+      const headers = {
+        'apikey': sbKey,
+        'Authorization': \`Bearer \${sbKey}\`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation',
+      };
+      const res = await fetch(\`\${sbUrl}/rest/v1/\${endpoint}\`, {
+        method, headers, body: body ? JSON.stringify(body) : null,
+      });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.message || 'DB error'); }
+      return res.json();
     }
 
-    return new Response(JSON.stringify({ message: 'API for ${siteName}' }), { headers: corsHeaders });
-  }
-};
-      `;
-      document.getElementById('workerOutput').value = workerCode;
+    try {
+      if (path === '/api/products' && method === 'GET') {
+        const data = await sbReq('products?is_available=eq.true&order=created_at.desc');
+        return new Response(JSON.stringify({ success: true, data }), { headers: corsHeaders });
+      }
 
-      // ۳. تولید فایل config.js
-      const configCode = `
-// فایل config.js برای ${siteName}
-window.APP_CONFIG = {
-  API_BASE: 'https://api.your-domain.com', // آدرس Worker خود را وارد کنید
-  SUPABASE_URL: '${supabaseUrl}',
-  SUPABASE_ANON_KEY: '${supabaseAnonKey}',
-  BRAND_NAME: '${siteName}',
-  PRIMARY_COLOR: '${primary}',
-  ACCENT_COLOR: '${accent}',
-  PHONE: '${phone}',
-  ADDRESS: '${address}',
-  CURRENCY: 'تومان',
-};
+      if (path === '/api/categories' && method === 'GET') {
+        const data = await sbReq('categories?is_active=eq.true&order=name.asc');
+        return new Response(JSON.stringify({ success: true, data }), { headers: corsHeaders });
+      }
+
+      // (بقیه کدهای Worker مطابق نسخه اصلی سایت شما)
+      
+      return new Response(JSON.stringify({ success: false, message: 'مسیر یافت نشد' }), { status: 404, headers: corsHeaders });
+    } catch (err) {
+      return new Response(JSON.stringify({ success: false, message: err.message }), { status: 500, headers: corsHeaders });
+    }
+  }
+};`;
+
+      addOutputBlock('فایل: worker.js (برای Cloudflare)', 'workerCode', workerCode, 'worker.js');
+
+      // -----------------------------------------------------
+      // ۵. تولید README.md
+      // -----------------------------------------------------
+      const readme = `# ${siteName}
+
+فروشگاه اینترنتی ${siteName}
+
+## راهنمای راه‌اندازی
+1. پروژه جدید در Supabase بسازید و فایل \`schema.sql\` را اجرا کنید.
+2. فایل‌های سایت را در GitHub آپلود کنید و در Cloudflare Pages مستقر کنید.
+3. کد \`worker.js\` را در Cloudflare Workers کپی کنید.
+4. متغیرهای محیطی Worker را تنظیم کنید:
+   - \`SUPABASE_URL\`
+   - \`SUPABASE_SERVICE_ROLE_KEY\`
+5. فایل \`config.js\` را در سایت جایگزین کنید.
+
+تنظیمات ظاهری:
+- نام: ${siteName}
+- رنگ اصلی: ${primary}
+- رنگ تاکیدی: ${accent}
+- تماس: ${phone}
+`;
+
+      addOutputBlock('فایل: README.md', 'readme', readme, 'README.md');
+    }
+
+    function addOutputBlock(title, id, content, filename) {
+      const container = document.getElementById('outputContainer');
+      const block = document.createElement('div');
+      block.className = 'output-area';
+      block.innerHTML = `
+        <div class="output-header">
+          <span>${title}</span>
+          <div class="output-buttons">
+            <button class="btn-copy" onclick="copyToClipboard('${id}')">کپی</button>
+            <button class="btn-download" onclick="downloadFile('${filename}', document.getElementById('${id}').value)">دانلود</button>
+          </div>
+        </div>
+        <textarea id="${id}" readonly></textarea>
       `;
-      document.getElementById('configOutput').value = configCode;
+      container.appendChild(block);
+      
+      // مقداردهی بعد از اضافه شدن به DOM
+      setTimeout(() => {
+        document.getElementById(id).value = content;
+      }, 10);
     }
   </script>
 </body>
