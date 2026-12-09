@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>کارخانه تولید کد | پنل مدیریت</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
     .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     .header h1 { font-size: 1.2rem; color: #e63946; }
-    .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 400px 1fr; gap: 30px; }
+    .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 450px 1fr; gap: 30px; }
     .card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; height: fit-content; }
     .card h2 { font-size: 1.1rem; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; color: #374151; }
     .form-group { margin-bottom: 15px; }
@@ -21,27 +22,71 @@
     .color-picker-wrapper input[type="color"] { width: 50px; height: 42px; border: none; border-radius: 8px; cursor: pointer; padding: 0; }
     .btn { padding: 14px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; width: 100%; margin-top: 10px; transition: opacity 0.2s; font-size: 1rem; background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; }
     .btn:hover { opacity: 0.9; }
-    .output-area { margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; display: none; }
-    .output-header { background: #f8f9fa; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; }
-    .output-header span { font-weight: 700; font-size: 0.9rem; color: #374151; }
-    .output-area textarea { width: 100%; height: 200px; padding: 15px; border: none; font-family: monospace; font-size: 0.85rem; direction: ltr; text-align: left; background: #1e1e1e; color: #d4d4d4; resize: vertical; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status-box { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+    .status-box.success { display: block; background: #d1fae5; color: #065f46; }
+    .status-box.error { display: block; background: #fee2e2; color: #991b1b; }
+    .file-list { margin-top: 15px; display: none; }
+    .file-item { background: #f3f4f6; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .file-size { color: #6b7280; font-weight: normal; font-size: 0.75rem; }
     @media (max-width: 992px) { .container { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
   <header class="header">
-    <h1>کارخانه تولید کد (نسخه ساده)</h1>
+    <h1>کارخانه تولید کد (Code Factory)</h1>
     <a href="/admin/index.html" style="text-decoration: none; color: #6b7280; font-weight: 600;">بازگشت به پنل</a>
   </header>
 
   <div class="container">
     <div class="card">
       <h2>تنظیمات پروژه جدید</h2>
+      
       <div class="form-group">
         <label class="form-label">نام فروشگاه</label>
         <input type="text" class="form-input" id="siteName" value="فست‌فود من" />
       </div>
+      <div class="form-group">
+        <label class="form-label">شعار / توضیح کوتاه</label>
+        <input type="text" class="form-input" id="siteSlogan" value="غذای آماده و ساندویچی" />
+      </div>
+      
+      <h2 style="margin-top: 20px; font-size: 1rem;">متن‌های اصلی</h2>
+      <div class="form-group">
+        <label class="form-label">عنوان بنر اصلی</label>
+        <input type="text" class="form-input" id="heroTitle" value="طعم واقعی غذای خانگی در خانه شما" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">توضیحات بنر</label>
+        <input type="text" class="form-input" id="heroDesc" value="سفارش آنلاین انواع ساندویچ، همبرگر، پیتزا و غذاهای ایرانی." />
+      </div>
+
+      <h2 style="margin-top: 20px; font-size: 1rem;">اطلاعات تماس</h2>
+      <div class="form-group">
+        <label class="form-label">شماره تماس</label>
+        <input type="text" class="form-input" id="phoneNumber" value="09121234567" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">آدرس</label>
+        <input type="text" class="form-input" id="address" value="تهران، خیابان ولیعصر" />
+      </div>
+
+      <h2 style="margin-top: 20px; font-size: 1rem;">تنظیمات فنی</h2>
+      <div class="form-group">
+        <label class="form-label">آدرس Supabase</label>
+        <input type="text" class="form-input" id="supabaseUrl" placeholder="https://xxx.supabase.co" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">کلید Anon</label>
+        <input type="text" class="form-input" id="supabaseAnonKey" placeholder="eyJhbGci..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">آدرس Cloudflare Worker</label>
+        <input type="text" class="form-input" id="workerUrl" placeholder="https://api.yourdomain.com" />
+      </div>
+
+      <h2 style="margin-top: 20px; font-size: 1rem;">تنظیمات رنگ</h2>
       <div class="form-group">
         <label class="form-label">رنگ اصلی</label>
         <div class="color-picker-wrapper">
@@ -56,17 +101,24 @@
           <input type="text" class="form-input" id="accentColorText" value="#ff8c42" />
         </div>
       </div>
-      <button class="btn" onclick="generateConfig()">تولید فایل Config.js</button>
+
+      <button class="btn" id="generateBtn" onclick="generateProject()">تولید و دانلود پروژه (ZIP)</button>
+      <div class="status-box" id="statusBox"></div>
+      <div class="file-list" id="fileList"></div>
     </div>
 
-    <div>
-      <div class="output-area" id="outputBlock">
-        <div class="output-header">
-          <span>فایل: config.js</span>
-          <button onclick="copyToClipboard()" style="background: #dbeafe; color: #2563eb; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;">کپی کد</button>
-        </div>
-        <textarea id="configOutput" readonly></textarea>
-      </div>
+    <div class="card">
+      <h2>راهنما</h2>
+      <p style="line-height: 1.9; color: #4b5563;">
+        ۱. تنظیمات را وارد کنید.<br>
+        ۲. روی دکمه «تولید و دانلود پروژه» کلیک کنید.<br>
+        ۳. فایل ZIP دانلود می‌شود.<br>
+        ۴. آن را از حالت فشرده خارج کنید.<br>
+        ۵. پوشه <code>public</code> را در GitHub آپلود کنید.<br>
+        ۶. فایل <code>supabase/schema.sql</code> را در SQL Editor سوپابیس اجرا کنید.<br>
+        ۷. فایل <code>worker/worker.js</code> را در Cloudflare Workers کپی کنید.<br>
+        ۸. متغیرهای محیطی Worker (SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY) را تنظیم کنید.
+      </p>
     </div>
   </div>
 
@@ -85,40 +137,998 @@
       document.getElementById('accentColor').value = e.target.value;
     });
 
-    function generateConfig() {
-      const siteName = document.getElementById('siteName').value.trim();
-      const primary = document.getElementById('primaryColorText').value.trim();
-      const accent = document.getElementById('accentColorText').value.trim();
+    function generateProject() {
+      const btn = document.getElementById('generateBtn');
+      const statusBox = document.getElementById('statusBox');
+      const fileList = document.getElementById('fileList');
+      
+      btn.disabled = true;
+      btn.textContent = 'در حال تولید...';
+      statusBox.className = 'status-box';
+      fileList.style.display = 'none';
 
-      const configCode = `window.APP_CONFIG = {
-  API_BASE: 'https://api.your-domain.com',
-  SUPABASE_URL: 'YOUR_SUPABASE_URL',
-  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
-  BRAND_NAME: '${siteName}',
-  PRIMARY_COLOR: '${primary}',
-  ACCENT_COLOR: '${accent}',
-  CART_STORAGE_KEY: '${siteName.replace(/\s/g, '_')}_cart_v1',
+      const config = {
+        siteName: document.getElementById('siteName').value.trim(),
+        siteSlogan: document.getElementById('siteSlogan').value.trim(),
+        heroTitle: document.getElementById('heroTitle').value.trim(),
+        heroDesc: document.getElementById('heroDesc').value.trim(),
+        phone: document.getElementById('phoneNumber').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        primary: document.getElementById('primaryColorText').value.trim(),
+        accent: document.getElementById('accentColorText').value.trim(),
+        supabaseUrl: document.getElementById('supabaseUrl').value.trim() || 'YOUR_SUPABASE_URL',
+        supabaseAnonKey: document.getElementById('supabaseAnonKey').value.trim() || 'YOUR_SUPABASE_ANON_KEY',
+        workerUrl: document.getElementById('workerUrl').value.trim() || 'https://api.your-domain.com',
+      };
+
+      setTimeout(() => {
+        try {
+          const zip = new JSZip();
+
+          // ========================================
+          // ۱. فایل CSS
+          // ========================================
+          zip.file("public/assets/css/main.css", getMainCss(config));
+          zip.file("public/assets/css/components.css", getComponentsCss(config));
+          zip.file("public/assets/css/responsive.css", getResponsiveCss());
+
+          // ========================================
+          // ۲. فایل‌های JS
+          // ========================================
+          zip.file("public/assets/js/config.js", getConfigJs(config));
+          zip.file("public/assets/js/auth.js", getAuthJs(config));
+          zip.file("public/assets/js/api.js", getApiJs());
+          zip.file("public/assets/js/cart.js", getCartJs(config));
+          zip.file("public/assets/js/ui.js", getUiJs());
+          zip.file("public/assets/js/main.js", getMainJs());
+          zip.file("public/assets/js/menu.js", getMenuJs());
+
+          // ========================================
+          // ۳. فایل‌های HTML
+          // ========================================
+          zip.file("public/index.html", getIndexHtml(config));
+          zip.file("public/menu.html", getMenuHtml(config));
+          zip.file("public/cart.html", getCartHtml(config));
+          zip.file("public/track.html", getTrackHtml(config));
+          zip.file("public/login.html", getLoginHtml(config));
+          zip.file("public/register.html", getRegisterHtml(config));
+          zip.file("public/dashboard.html", getDashboardHtml(config));
+
+          // ========================================
+          // ۴. فایل SQL
+          // ========================================
+          zip.file("supabase/schema.sql", getSchemaSql(config));
+
+          // ========================================
+          // ۵. فایل Worker
+          // ========================================
+          zip.file("worker/worker.js", getWorkerJs(config));
+
+          // ========================================
+          // ۶. فایل README
+          // ========================================
+          zip.file("README.md", getReadme(config));
+
+          // ========================================
+          // تولید و دانلود ZIP
+          // ========================================
+          zip.generateAsync({ type: "blob" }).then(function(content) {
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${config.siteName.replace(/\s/g, '_')}_project.zip`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            statusBox.className = 'status-box success';
+            statusBox.textContent = 'پروژه با موفقیت تولید و دانلود شد!';
+            fileList.style.display = 'block';
+            fileList.innerHTML = `
+              <div class="file-item"><span>public/index.html</span><span class="file-size">صفحه اصلی</span></div>
+              <div class="file-item"><span>public/menu.html</span><span class="file-size">منو</span></div>
+              <div class="file-item"><span>public/cart.html</span><span class="file-size">سبد خرید</span></div>
+              <div class="file-item"><span>public/track.html</span><span class="file-size">پیگیری</span></div>
+              <div class="file-item"><span>public/login.html</span><span class="file-size">ورود</span></div>
+              <div class="file-item"><span>public/register.html</span><span class="file-size">ثبت‌نام</span></div>
+              <div class="file-item"><span>public/dashboard.html</span><span class="file-size">پنل کاربری</span></div>
+              <div class="file-item"><span>public/assets/css/*.css</span><span class="file-size">۳ فایل</span></div>
+              <div class="file-item"><span>public/assets/js/*.js</span><span class="file-size">۸ فایل</span></div>
+              <div class="file-item"><span>supabase/schema.sql</span><span class="file-size">دیتابیس</span></div>
+              <div class="file-item"><span>worker/worker.js</span><span class="file-size">API</span></div>
+              <div class="file-item"><span>README.md</span><span class="file-size">راهنما</span></div>
+            `;
+
+            btn.disabled = false;
+            btn.textContent = 'تولید و دانلود پروژه (ZIP)';
+          });
+
+        } catch (err) {
+          statusBox.className = 'status-box error';
+          statusBox.textContent = 'خطا: ' + err.message;
+          btn.disabled = false;
+          btn.textContent = 'تولید و دانلود پروژه (ZIP)';
+        }
+      }, 500);
+    }
+
+    // ============================================================
+    // توابع تولید محتوای هر فایل
+    // ============================================================
+
+    function getMainCss(c) {
+      return `:root {
+  --color-primary: ${c.primary};
+  --color-primary-dark: ${c.primary};
+  --color-primary-light: ${c.accent};
+  --color-accent: ${c.accent};
+  --color-accent-dark: ${c.accent};
+  --color-bg: #ffffff;
+  --color-bg-alt: #fff8f5;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-success: #10b981;
+  --color-danger: #ef4444;
+  --grad-primary: linear-gradient(135deg, ${c.primary} 0%, ${c.accent} 100%);
+  --grad-hero: linear-gradient(135deg, #fff8f5 0%, #ffe9e2 100%);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-full: 999px;
+  --shadow: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.12);
+  --shadow-primary: 0 8px 20px ${c.primary}44;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --font: 'Vazirmatn', Tahoma, Arial, sans-serif;
+  --container: 1200px;
+  --header-h: 72px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.7; color: var(--color-text); background: var(--color-bg); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+ul { list-style: none; padding: 0; margin: 0; }
+h1, h2, h3, h4 { margin: 0 0 var(--space-3); line-height: 1.3; font-weight: 700; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--space-4); }
+.site-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); }
+.header-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.logo { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; }
+.logo-text { font-size: 1.2rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.main-nav { display: flex; gap: var(--space-5); align-items: center; }
+.nav-link { font-weight: 600; color: var(--color-text-muted); padding: var(--space-2) 0; transition: color 0.15s; }
+.nav-link:hover, .nav-link.active { color: var(--color-primary); }
+.nav-link.active::after { content: ''; display: block; height: 3px; background: var(--grad-primary); border-radius: 3px; margin-top: 4px; }
+.hero { background: var(--grad-hero); padding: var(--space-10) 0; overflow: hidden; }
+.hero-inner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--space-8); }
+.hero-badge { display: inline-block; padding: var(--space-2) var(--space-4); background: #ffe0d6; color: var(--color-primary); border-radius: var(--radius-full); font-size: 0.9rem; font-weight: 700; margin-bottom: var(--space-4); }
+.hero-title { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; margin-bottom: var(--space-4); }
+.text-accent { background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-desc { font-size: 1.05rem; color: var(--color-text-muted); margin-bottom: var(--space-6); max-width: 520px; }
+.hero-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-6); }
+.hero-stats { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; }
+.stat strong { font-size: 1.35rem; color: var(--color-primary); font-weight: 800; }
+.stat span { font-size: 0.85rem; color: var(--color-text-muted); }
+.hero-image img { border-radius: var(--radius); box-shadow: var(--shadow-lg); animation: float 5s ease-in-out infinite; max-height: 480px; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.section { padding: var(--space-10) 0; }
+.section-alt { background: var(--color-bg-alt); }
+.section-head { text-align: center; margin-bottom: var(--space-8); }
+.section-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+.section-sub { color: var(--color-text-muted); margin: 0; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-5); }
+.floating-cart { position: fixed; bottom: 24px; left: 24px; z-index: 90; width: 60px; height: 60px; border-radius: 50%; background: var(--grad-primary); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-primary); transition: transform 0.15s; }
+.cart-badge { position: absolute; top: -2px; right: -2px; background: #fff; color: var(--color-primary); font-size: 0.75rem; font-weight: 800; min-width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--color-primary); }
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: var(--space-2); }
+.toast { background: #1a1a1a; color: #fff; padding: var(--space-3) var(--space-5); border-radius: var(--radius); box-shadow: var(--shadow-lg); font-size: 0.9rem; font-weight: 600; }`;
+    }
+
+    function getComponentsCss(c) {
+      return `.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-radius: var(--radius-full); font-weight: 700; font-size: 0.95rem; transition: transform 0.15s, box-shadow 0.25s; }
+.btn-primary { background: var(--grad-primary); color: #fff; box-shadow: var(--shadow-primary); }
+.btn-primary:hover { box-shadow: 0 10px 24px ${c.primary}66; }
+.btn-outline { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); }
+.btn-outline:hover { background: var(--color-primary); color: #fff; }
+.btn-lg { padding: var(--space-4) var(--space-6); font-size: 1rem; }
+.btn-sm { padding: var(--space-2) var(--space-3); font-size: 0.85rem; }
+.btn-ghost { background: var(--color-bg-alt); color: var(--color-text); }
+.product-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s; position: relative; }
+.product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.product-image { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--color-bg-alt); }
+.product-badges { position: absolute; top: var(--space-3); right: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+.badge { padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 800; color: #fff; }
+.badge-bestseller { background: var(--color-accent); }
+.badge-special { background: var(--color-primary); }
+.badge-discount { background: var(--color-danger); }
+.badge-out { background: #6b7280; }
+.product-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+.product-name { font-size: 1rem; font-weight: 800; margin: 0; }
+.product-desc { font-size: 0.82rem; color: var(--color-text-muted); margin: 0; }
+.product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: var(--space-2); flex-wrap: wrap; }
+.price-current { font-weight: 800; color: var(--color-primary); font-size: 1rem; }
+.btn-add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--grad-primary); color: #fff; font-weight: 700; font-size: 0.85rem; }
+.form-group { margin-bottom: var(--space-4); }
+.form-label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: var(--space-2); }
+.form-input, .form-select, .form-textarea { width: 100%; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.95rem; background: #fff; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--color-primary); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.empty-state { text-align: center; padding: var(--space-10) var(--space-4); color: var(--color-text-muted); }
+.empty-state .empty-icon { font-size: 4rem; margin-bottom: var(--space-4); }
+.skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`;
+    }
+
+    function getResponsiveCss() {
+      return `@media (max-width: 992px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-desc { margin-inline: auto; }
+  .hero-actions, .hero-stats { justify-content: center; }
+  .main-nav { position: fixed; top: var(--header-h); right: 0; width: 100%; height: calc(100vh - var(--header-h)); background: #fff; flex-direction: column; align-items: stretch; padding: var(--space-5); gap: var(--space-2); transform: translateX(100%); transition: transform 0.3s; overflow-y: auto; }
+  .main-nav.open { transform: translateX(0); }
+  .mobile-toggle { display: flex; }
+}
+@media (max-width: 768px) {
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+  .floating-cart { width: 54px; height: 54px; bottom: 16px; left: 16px; }
+}`;
+    }
+
+    function getConfigJs(c) {
+      return `window.APP_CONFIG = {
+  API_BASE: '${c.workerUrl}',
+  SUPABASE_URL: '${c.supabaseUrl}',
+  SUPABASE_ANON_KEY: '${c.supabaseAnonKey}',
+  BRAND_NAME: '${c.siteName}',
+  BRAND_SLOGAN: '${c.siteSlogan}',
+  PRIMARY_COLOR: '${c.primary}',
+  ACCENT_COLOR: '${c.accent}',
+  PHONE: '${c.phone}',
+  ADDRESS: '${c.address}',
+  CART_STORAGE_KEY: '${c.siteName.replace(/\\s/g, '_')}_cart_v1',
   CURRENCY: 'تومان',
 };
-
 window.formatPrice = function (num) {
   const n = Number(num) || 0;
   return n.toLocaleString('fa-IR');
 };
-
 window.formatPriceWithUnit = function (num) {
   return formatPrice(num) + ' ' + (window.APP_CONFIG.CURRENCY);
 };`;
-
-      document.getElementById('outputBlock').style.display = 'block';
-      document.getElementById('configOutput').value = configCode;
     }
 
-    function copyToClipboard() {
-      const el = document.getElementById('configOutput');
-      el.select();
-      document.execCommand('copy');
-      alert('کد کپی شد!');
+    function getAuthJs(c) {
+      return `const SUPABASE_URL = '${c.supabaseUrl}';
+const SUPABASE_ANON_KEY = '${c.supabaseAnonKey}';
+if (typeof window.supabase === 'undefined') {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onload = () => initAuth();
+  document.head.appendChild(s);
+} else { initAuth(); }
+function initAuth() {
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.supabaseClient = client;
+  client.auth.getSession().then(({ data: { session } }) => updateAuthUI(session));
+}
+function updateAuthUI(session) {
+  const btn = document.getElementById('userAuthBtn');
+  const text = document.getElementById('userAuthText');
+  if (!btn || !text) return;
+  if (session && session.user) {
+    const name = session.user.user_metadata?.full_name || 'پنل کاربری';
+    text.textContent = name.split(' ')[0];
+    btn.href = '/dashboard.html';
+  } else {
+    text.textContent = 'ورود / ثبت‌نام';
+    btn.href = '/login.html';
+  }
+}`;
+    }
+
+    function getApiJs() {
+      return `const API = {
+  async request(path, options = {}) {
+    const url = window.APP_CONFIG.API_BASE.replace(/\\/$/, '') + path;
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const token = localStorage.getItem('admin_token');
+    if (token) headers['Authorization'] = \`Bearer \${token}\`;
+    const res = await fetch(url, { ...options, headers, body: options.body ? JSON.stringify(options.body) : undefined });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'خطای سرور');
+    return data;
+  },
+  get(path) { return this.request(path); },
+  post(path, body) { return this.request(path, { method: 'POST', body }); },
+  put(path, body) { return this.request(path, { method: 'PUT', body }); },
+  del(path) { return this.request(path, { method: 'DELETE' }); },
+};
+window.API = API;`;
+    }
+
+    function getCartJs(c) {
+      return `const Cart = {
+  key() { return window.APP_CONFIG.CART_STORAGE_KEY; },
+  read() { try { return JSON.parse(localStorage.getItem(this.key())) || []; } catch { return []; } },
+  write(items) { localStorage.setItem(this.key(), JSON.stringify(items)); this.updateBadge(); window.dispatchEvent(new CustomEvent('cart:changed', { detail: items })); },
+  add(product, quantity = 1) {
+    const items = this.read();
+    const lineKey = product.id;
+    const existing = items.find(i => i.line_key === lineKey);
+    if (existing) { existing.quantity += quantity; }
+    else {
+      items.push({ line_key: lineKey, product_id: product.id, name: product.name, image_url: product.image_url, unit_price: product.discount_price || product.price, quantity });
+    }
+    this.write(items);
+    if (window.UI) UI.toast('به سبد اضافه شد', 'success');
+  },
+  remove(k) { this.write(this.read().filter(i => i.line_key !== k)); },
+  updateQuantity(k, q) { const items = this.read(); const it = items.find(i => i.line_key === k); if (!it) return; if (q <= 0) return this.remove(k); it.quantity = Math.min(q, 99); this.write(items); },
+  clear() { localStorage.removeItem(this.key()); this.updateBadge(); window.dispatchEvent(new CustomEvent('cart:changed', { detail: [] })); },
+  count() { return this.read().reduce((s, i) => s + i.quantity, 0); },
+  subtotal() { return this.read().reduce((s, i) => s + i.unit_price * i.quantity, 0); },
+  updateBadge() { const b = document.getElementById('cartBadge'); if (!b) return; const c = this.count(); b.textContent = c > 99 ? '99+' : c; b.style.display = c > 0 ? 'flex' : 'none'; },
+};
+window.Cart = Cart;`;
+    }
+
+    function getUiJs() {
+      return `const UI = {
+  toast(message, type = 'info') {
+    const c = document.getElementById('toastContainer');
+    if (!c) return;
+    const el = document.createElement('div');
+    el.className = \`toast \${type}\`;
+    el.textContent = message;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  },
+  productCard(p) {
+    const hasDiscount = p.discount_price && p.discount_price < p.price;
+    const price = hasDiscount ? p.discount_price : p.price;
+    const badges = [];
+    if (p.is_bestseller) badges.push('<span class="badge badge-bestseller">پرفروش</span>');
+    if (p.is_special) badges.push('<span class="badge badge-special">ویژه</span>');
+    return \`<article class="product-card" data-id="\${p.id}">
+      <div class="product-badges">\${badges.join('')}</div>
+      <img class="product-image" src="\${p.image_url || '/assets/img/logo.svg'}" alt="\${p.name}" loading="lazy" />
+      <div class="product-body">
+        <h3 class="product-name">\${p.name}</h3>
+        <p class="product-desc">\${p.description || ''}</p>
+        <div class="product-footer">
+          <div class="price-current">\${formatPrice(price)} <span style="font-size:0.72rem;color:#6b7280">تومان</span></div>
+        </div>
+        <button class="btn-add" data-action="add" data-id="\${p.id}">افزودن به سبد</button>
+      </div>
+    </article>\`;
+  },
+  skeletonCard() { return '<div class="product-card skeleton" style="height:340px;"></div>'; },
+  emptyState(icon, title, sub = '') { return \`<div class="empty-state"><div class="empty-icon">\${icon}</div><h3>\${title}</h3>\${sub ? '<p>'+sub+'</p>' : ''}</div>\`; },
+};
+window.UI = UI;
+function escapeHtml(s) { if (s == null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+window.escapeHtml = escapeHtml;`;
+    }
+
+    function getMainJs() {
+      return `let homeProducts = [];
+document.addEventListener('DOMContentLoaded', () => {
+  const y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear().toLocaleString('fa-IR', { useGrouping: false });
+  Cart.updateBadge();
+  loadData();
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="add"]');
+    if (!btn) return;
+    e.preventDefault();
+    const p = homeProducts.find(x => x.id === btn.dataset.id);
+    if (p) Cart.add(p, 1);
+  });
+});
+async function loadData() {
+  try {
+    const [cats, prods] = await Promise.all([API.get('/api/categories'), API.get('/api/products')]);
+    if (cats.success && prods.success) {
+      homeProducts = prods.data;
+      renderCategories(cats.data);
+      renderProducts(homeProducts);
+    }
+  } catch (err) { console.error(err); }
+}
+function renderCategories(cats) {
+  const g = document.getElementById('categoriesGrid');
+  if (!g) return;
+  g.innerHTML = cats.map(c => \`<a href="/menu.html?cat=\${c.id}" class="category-card"><div class="category-name">\${escapeHtml(c.name)}</div></a>\`).join('');
+}
+function renderProducts(products) {
+  const grids = { bestsellersGrid: products.filter(p => p.is_bestseller).slice(0,4), specialGrid: products.filter(p => p.is_special).slice(0,4), newestGrid: products.slice(0,4) };
+  Object.entries(grids).forEach(([id, list]) => {
+    const g = document.getElementById(id);
+    if (g) g.innerHTML = list.length ? list.map(p => UI.productCard(p)).join('') : UI.emptyState('🍽️', 'محصولی یافت نشد');
+  });
+}`;
+    }
+
+    function getMenuJs() {
+      return `let allProducts = [];
+let currentCat = 'all';
+document.addEventListener('DOMContentLoaded', async () => {
+  Cart.updateBadge();
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('cat')) currentCat = params.get('cat');
+  await loadData();
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="add"]');
+    if (!btn) return;
+    e.preventDefault();
+    const p = allProducts.find(x => x.id === btn.dataset.id);
+    if (p) Cart.add(p, 1);
+  });
+});
+async function loadData() {
+  try {
+    const [cats, prods] = await Promise.all([API.get('/api/categories'), API.get('/api/products')]);
+    if (cats.success && prods.success) {
+      allProducts = prods.data;
+      renderSidebar(cats.data);
+      renderProducts();
+    }
+  } catch (err) { console.error(err); }
+}
+function renderSidebar(cats) {
+  const s = document.getElementById('categorySidebar');
+  if (!s) return;
+  s.innerHTML = \`<li data-cat="all" class="\${currentCat === 'all' ? 'active' : ''}">همه محصولات</li>\` +
+    cats.map(c => \`<li data-cat="\${c.id}" class="\${currentCat === c.id ? 'active' : ''}">\${escapeHtml(c.name)}</li>\`).join('');
+  s.querySelectorAll('li').forEach(li => li.addEventListener('click', () => {
+    s.querySelectorAll('li').forEach(x => x.classList.remove('active'));
+    li.classList.add('active');
+    currentCat = li.dataset.cat;
+    renderProducts();
+  }));
+}
+function renderProducts() {
+  const g = document.getElementById('menuProductsGrid');
+  if (!g) return;
+  const filtered = currentCat === 'all' ? allProducts : allProducts.filter(p => p.category_id === currentCat);
+  g.innerHTML = filtered.length ? filtered.map(p => UI.productCard(p)).join('') : UI.emptyState('🍽️', 'محصولی یافت نشد');
+}`;
+    }
+
+    function getIndexHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${c.siteName} | ${c.siteSlogan}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img src="/assets/img/logo.svg" alt="لوگو" width="42" height="42" />
+        <span class="logo-text">${c.siteName}</span>
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <a href="/" class="nav-link active">خانه</a>
+        <a href="/menu.html" class="nav-link">منوی غذاها</a>
+        <a href="/cart.html" class="nav-link">سبد خرید</a>
+        <a href="/dashboard.html" class="nav-link">پنل کاربری</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/login.html" id="userAuthBtn" class="btn-user-auth"><span id="userAuthText">ورود / ثبت‌نام</span></a>
+        <a href="/track.html" class="btn-track"><span>پیگیری</span></a>
+        <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <span class="hero-badge">تازه، داغ و سریع</span>
+        <h1 class="hero-title">${c.heroTitle}</h1>
+        <p class="hero-desc">${c.heroDesc}</p>
+        <div class="hero-actions">
+          <a href="/menu.html" class="btn btn-primary btn-lg">مشاهده منوی کامل</a>
+          <a href="tel:${c.phone}" class="btn btn-outline btn-lg">تماس با ما</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>+۱۵۰</strong><span>غذای متنوع</span></div>
+          <div class="stat"><strong>۳۰ دقیقه</strong><span>ارسال سریع</span></div>
+          <div class="stat"><strong>+۵۰۰۰</strong><span>مشتری راضی</span></div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="/assets/img/hero.webp" alt="غذای خوشمزه" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="categoriesSection">
+    <div class="container">
+      <div class="section-head"><h2 class="section-title">دسته‌بندی محصولات</h2></div>
+      <div class="categories-grid" id="categoriesGrid"></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><h2 class="section-title">پرفروش‌ترین‌ها</h2></div>
+      <div class="products-grid" id="bestsellersGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2 class="section-title">پیشنهاد ویژه</h2></div>
+      <div class="products-grid" id="specialGrid"></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><h2 class="section-title">جدیدترین محصولات</h2></div>
+      <div class="products-grid" id="newestGrid"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer" style="background:#1a1a1a;color:#d1d5db;padding:40px 0 20px;text-align:center;">
+    <div class="container">
+      <p>© <span id="year"></span> ${c.siteName} — تمامی حقوق محفوظ است.</p>
+      <p>${c.phone} | ${c.address}</p>
+    </div>
+  </footer>
+
+  <a href="/cart.html" class="floating-cart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="cart-badge" id="cartBadge">0</span></a>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/cart.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>`;
+    }
+
+    function getMenuHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منو | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo"><span class="logo-text">${c.siteName}</span></a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">خانه</a>
+        <a href="/menu.html" class="nav-link active">منوی غذاها</a>
+        <a href="/cart.html" class="nav-link">سبد خرید</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1 class="section-title">منوی کامل غذاها</h1>
+    <div style="display:grid;grid-template-columns:250px 1fr;gap:24px;margin-top:20px;">
+      <aside style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;height:fit-content;">
+        <ul id="categorySidebar" style="list-style:none;padding:0;margin:0;"></ul>
+      </aside>
+      <div class="products-grid" id="menuProductsGrid"></div>
+    </div>
+  </main>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/cart.js"></script>
+  <script src="/assets/js/menu.js"></script>
+</body>
+</html>`;
+    }
+
+    function getCartHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>سبد خرید | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo"><span class="logo-text">${c.siteName}</span></a>
+      <nav class="main-nav"><a href="/" class="nav-link">خانه</a><a href="/menu.html" class="nav-link">منو</a><a href="/cart.html" class="nav-link active">سبد خرید</a></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <h1 class="section-title">سبد خرید شما</h1>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin-top:20px;">
+      <div id="cartItemsContainer"></div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px;height:fit-content;">
+        <h3>اطلاعات تحویل</h3>
+        <form id="checkoutForm" onsubmit="handleOrderSubmit(event)">
+          <div class="form-group"><label class="form-label">نام و نام خانوادگی</label><input type="text" class="form-input" id="customerName" required /></div>
+          <div class="form-group"><label class="form-label">شماره تلفن</label><input type="tel" class="form-input" id="customerPhone" required /></div>
+          <div class="form-group"><label class="form-label">آدرس</label><textarea class="form-textarea" id="customerAddress" required></textarea></div>
+          <div class="form-group"><label class="form-label">روش پرداخت</label><select class="form-select" id="paymentMethod"><option value="cash">نقدی</option><option value="pos">کارت‌خوان</option></select></div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">ثبت سفارش</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/cart.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const items = Cart.read();
+      const c = document.getElementById('cartItemsContainer');
+      if (items.length === 0) { c.innerHTML = '<p>سبد خرید خالی است</p>'; return; }
+      c.innerHTML = items.map(i => \`<div style="display:flex;justify-content:space-between;padding:12px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px;"><span>\${i.name} × \${i.quantity}</span><strong>\${formatPrice(i.unit_price * i.quantity)} تومان</strong></div>\`).join('');
+    });
+    async function handleOrderSubmit(e) {
+      e.preventDefault();
+      const res = await API.post('/api/orders', {
+        customer_name: document.getElementById('customerName').value,
+        customer_phone: document.getElementById('customerPhone').value,
+        customer_address: document.getElementById('customerAddress').value,
+        payment_method: document.getElementById('paymentMethod').value,
+        items: Cart.read().map(i => ({ product_id: i.product_id, quantity: i.quantity })),
+      });
+      if (res.success) { alert('سفارش ثبت شد. کد: ' + res.tracking_code); Cart.clear(); location.href = '/track.html?code=' + res.tracking_code; }
+      else alert(res.message);
+    }
+  </script>
+</body>
+</html>`;
+    }
+
+    function getTrackHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>پیگیری | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner"><a href="/" class="logo"><span class="logo-text">${c.siteName}</span></a></div></header>
+  <main class="container section" style="max-width:600px;">
+    <h1 class="section-title">پیگیری سفارش</h1>
+    <form onsubmit="event.preventDefault(); trackOrder();" style="background:#fff;padding:24px;border-radius:14px;border:1px solid #e5e7eb;">
+      <div class="form-group"><label class="form-label">کد پیگیری</label><input type="text" class="form-input" id="code" required /></div>
+      <div class="form-group"><label class="form-label">شماره تلفن</label><input type="tel" class="form-input" id="phone" required /></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">پیگیری</button>
+    </form>
+    <div id="result" style="margin-top:20px;"></div>
+  </main>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    async function trackOrder() {
+      const res = await API.post('/api/track', { tracking_code: document.getElementById('code').value, phone: document.getElementById('phone').value });
+      const r = document.getElementById('result');
+      if (res.success) r.innerHTML = '<div style="background:#fff;padding:20px;border-radius:14px;border:1px solid #e5e7eb;"><h3>سفارش ' + res.data.tracking_code + '</h3><p>وضعیت: ' + res.data.status + '</p><p>مبلغ: ' + formatPrice(res.data.total_amount) + ' تومان</p></div>';
+      else r.innerHTML = '<p style="color:red">' + res.message + '</p>';
+    }
+  </script>
+</body>
+</html>`;
+    }
+
+    function getLoginHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ورود | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>body{font-family:'Vazirmatn',sans-serif;background:linear-gradient(135deg,#fff8f5 0%,#ffe9e2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}.card{background:#fff;border-radius:20px;padding:35px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.1);}.card h2{text-align:center;color:${c.primary};margin-bottom:25px;}.form-group{margin-bottom:18px;}.form-label{display:block;font-weight:700;margin-bottom:8px;}.form-input{width:100%;padding:12px;border:1.5px solid #e5e7eb;border-radius:10px;font-family:inherit;}.btn{width:100%;padding:14px;background:linear-gradient(135deg,${c.primary},${c.accent});color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;}</style>
+</head>
+<body>
+  <div class="card">
+    <h2>ورود به ${c.siteName}</h2>
+    <form onsubmit="event.preventDefault(); login();">
+      <div class="form-group"><label class="form-label">ایمیل</label><input type="email" class="form-input" id="email" required /></div>
+      <div class="form-group"><label class="form-label">رمز عبور</label><input type="password" class="form-input" id="password" required /></div>
+      <button type="submit" class="btn">ورود</button>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const client = window.supabase.createClient('${c.supabaseUrl}', '${c.supabaseAnonKey}');
+    async function login() {
+      const { error } = await client.auth.signInWithPassword({ email: document.getElementById('email').value, password: document.getElementById('password').value });
+      if (error) alert(error.message);
+      else location.href = '/dashboard.html';
+    }
+  </script>
+</body>
+</html>`;
+    }
+
+    function getRegisterHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ثبت‌نام | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>body{font-family:'Vazirmatn',sans-serif;background:linear-gradient(135deg,#fff8f5 0%,#ffe9e2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}.card{background:#fff;border-radius:20px;padding:35px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.1);}.card h2{text-align:center;color:${c.primary};margin-bottom:25px;}.form-group{margin-bottom:18px;}.form-label{display:block;font-weight:700;margin-bottom:8px;}.form-input{width:100%;padding:12px;border:1.5px solid #e5e7eb;border-radius:10px;font-family:inherit;}.btn{width:100%;padding:14px;background:linear-gradient(135deg,${c.primary},${c.accent});color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;}</style>
+</head>
+<body>
+  <div class="card">
+    <h2>ثبت‌نام در ${c.siteName}</h2>
+    <form onsubmit="event.preventDefault(); register();">
+      <div class="form-group"><label class="form-label">نام و نام خانوادگی</label><input type="text" class="form-input" id="fullName" required /></div>
+      <div class="form-group"><label class="form-label">شماره تلفن</label><input type="tel" class="form-input" id="phone" required /></div>
+      <div class="form-group"><label class="form-label">ایمیل</label><input type="email" class="form-input" id="email" required /></div>
+      <div class="form-group"><label class="form-label">رمز عبور</label><input type="password" class="form-input" id="password" required minlength="6" /></div>
+      <button type="submit" class="btn">ثبت‌نام</button>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const client = window.supabase.createClient('${c.supabaseUrl}', '${c.supabaseAnonKey}');
+    async function register() {
+      const { error } = await client.auth.signUp({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        options: { data: { full_name: document.getElementById('fullName').value, phone: document.getElementById('phone').value } }
+      });
+      if (error) alert(error.message);
+      else { alert('ثبت‌نام موفق! ایمیل خود را تأیید کنید.'); location.href = '/login.html'; }
+    }
+  </script>
+</body>
+</html>`;
+    }
+
+    function getDashboardHtml(c) {
+      return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>پنل کاربری | ${c.siteName}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner"><a href="/" class="logo"><span class="logo-text">${c.siteName}</span></a></div></header>
+  <main class="container section">
+    <h1 class="section-title">پنل کاربری</h1>
+    <div style="background:#fff;padding:24px;border-radius:14px;border:1px solid #e5e7eb;margin-bottom:20px;">
+      <h3 id="userName">در حال بارگذاری...</h3>
+      <p id="userEmail"></p>
+    </div>
+    <div style="background:#fff;padding:24px;border-radius:14px;border:1px solid #e5e7eb;">
+      <h3>ویرایش اطلاعات</h3>
+      <form id="profileForm" onsubmit="event.preventDefault(); saveProfile();">
+        <div class="form-group"><label class="form-label">نام</label><input type="text" class="form-input" id="fullName" /></div>
+        <div class="form-group"><label class="form-label">تلفن</label><input type="tel" class="form-input" id="phone" /></div>
+        <div class="form-group"><label class="form-label">آدرس</label><input type="text" class="form-input" id="address" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">ذخیره</button>
+      </form>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const client = window.supabase.createClient('${c.supabaseUrl}', '${c.supabaseAnonKey}');
+    (async () => {
+      const { data: { session } } = await client.auth.getSession();
+      if (!session) { location.href = '/login.html'; return; }
+      document.getElementById('userName').textContent = session.user.user_metadata?.full_name || 'کاربر';
+      document.getElementById('userEmail').textContent = session.user.email;
+      const { data: p } = await client.from('profiles').select('*').eq('id', session.user.id).single();
+      if (p) { document.getElementById('fullName').value = p.full_name || ''; document.getElementById('phone').value = p.phone || ''; document.getElementById('address').value = p.address || ''; }
+    })();
+    async function saveProfile() {
+      const { data: { session } } = await client.auth.getSession();
+      await client.from('profiles').upsert({ id: session.user.id, full_name: document.getElementById('fullName').value, phone: document.getElementById('phone').value, address: document.getElementById('address').value });
+      alert('ذخیره شد!');
+    }
+  </script>
+</body>
+</html>`;
+    }
+
+    function getSchemaSql(c) {
+      return `-- دیتابیس ${c.siteName}
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE IF NOT EXISTS public.categories (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name TEXT NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    is_active BOOLEAN DEFAULT true
+);
+
+CREATE TABLE IF NOT EXISTS public.products (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    category_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
+    name TEXT NOT NULL,
+    description TEXT,
+    price NUMERIC(12, 0) NOT NULL,
+    discount_price NUMERIC(12, 0),
+    image_url TEXT,
+    is_available BOOLEAN DEFAULT true,
+    is_bestseller BOOLEAN DEFAULT false,
+    is_special BOOLEAN DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS public.orders (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    tracking_code VARCHAR(20) UNIQUE NOT NULL,
+    customer_name TEXT NOT NULL,
+    customer_phone VARCHAR(15) NOT NULL,
+    customer_address TEXT NOT NULL,
+    total_amount NUMERIC(12, 0) NOT NULL,
+    status VARCHAR(30) DEFAULT 'pending',
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    full_name TEXT,
+    phone VARCHAR(15),
+    address TEXT
+);
+
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public read categories" ON public.categories FOR SELECT USING (is_active = true);
+CREATE POLICY "Public read products" ON public.products FOR SELECT USING (is_available = true);
+CREATE POLICY "Users view own profile" ON public.profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Users update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Users insert own profile" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+
+CREATE TABLE IF NOT EXISTS public.store_settings (
+    id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    store_name TEXT DEFAULT '${c.siteName}',
+    phone VARCHAR(15) DEFAULT '${c.phone}',
+    address TEXT DEFAULT '${c.address}',
+    delivery_fee NUMERIC(12, 0) DEFAULT 30000,
+    min_order_amount NUMERIC(12, 0) DEFAULT 100000,
+    is_ordering_enabled BOOLEAN DEFAULT true
+);
+
+INSERT INTO public.store_settings (id, store_name, phone, address) 
+VALUES (1, '${c.siteName}', '${c.phone}', '${c.address}')
+ON CONFLICT (id) DO UPDATE SET 
+  store_name = '${c.siteName}', 
+  phone = '${c.phone}', 
+  address = '${c.address}';
+`;
+    }
+
+    function getWorkerJs(c) {
+      return `// Cloudflare Worker برای ${c.siteName}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+    const sbUrl = env.SUPABASE_URL;
+    const sbKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+    async function sbReq(endpoint, method = 'GET', body = null) {
+      const headers = { 'apikey': sbKey, 'Authorization': \`Bearer \${sbKey}\`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+      const res = await fetch(\`\${sbUrl}/rest/v1/\${endpoint}\`, { method, headers, body: body ? JSON.stringify(body) : null });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.message || 'DB error'); }
+      return res.json();
+    }
+
+    try {
+      if (path === '/api/products') {
+        const data = await sbReq('products?is_available=eq.true&order=created_at.desc');
+        return new Response(JSON.stringify({ success: true, data }), { headers: corsHeaders });
+      }
+      if (path === '/api/categories') {
+        const data = await sbReq('categories?is_active=eq.true&order=name.asc');
+        return new Response(JSON.stringify({ success: true, data }), { headers: corsHeaders });
+      }
+      if (path === '/api/orders' && request.method === 'POST') {
+        const body = await request.json();
+        let subtotal = 0;
+        const orderItems = [];
+        for (const item of body.items) {
+          const [product] = await sbReq(\`products?id=eq.\${item.product_id}\`);
+          if (!product) throw new Error('محصول یافت نشد');
+          const price = product.discount_price || product.price;
+          subtotal += price * item.quantity;
+          orderItems.push({ product_id: product.id, product_name: product.name, unit_price: price, quantity: item.quantity, total_price: price * item.quantity });
+        }
+        const trackingCode = 'FD-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const [newOrder] = await sbReq('orders', 'POST', {
+          tracking_code: trackingCode, customer_name: body.customer_name, customer_phone: body.customer_phone,
+          customer_address: body.customer_address, total_amount: subtotal, status: 'pending', user_id: body.user_id || null
+        });
+        for (const oi of orderItems) { oi.order_id = newOrder.id; await sbReq('order_items', 'POST', oi); }
+        return new Response(JSON.stringify({ success: true, tracking_code: trackingCode }), { headers: corsHeaders });
+      }
+      if (path === '/api/track' && request.method === 'POST') {
+        const body = await request.json();
+        const orders = await sbReq(\`orders?tracking_code=eq.\${body.tracking_code}&customer_phone=eq.\${body.phone}\`);
+        if (!orders.length) return new Response(JSON.stringify({ success: false, message: 'یافت نشد' }), { headers: corsHeaders });
+        return new Response(JSON.stringify({ success: true, data: orders[0] }), { headers: corsHeaders });
+      }
+      return new Response(JSON.stringify({ success: false, message: 'مسیر یافت نشد' }), { status: 404, headers: corsHeaders });
+    } catch (err) {
+      return new Response(JSON.stringify({ success: false, message: err.message }), { status: 500, headers: corsHeaders });
+    }
+  }
+};`;
+    }
+
+    function getReadme(c) {
+      return `# ${c.siteName}
+${c.siteSlogan}
+
+## راه‌اندازی سریع
+
+### ۱. Supabase
+- پروژه جدید بسازید.
+- فایل \`supabase/schema.sql\` را در SQL Editor اجرا کنید.
+- یک کاربر ادمین در Authentication > Users بسازید.
+
+### ۲. Cloudflare Worker
+- Worker جدید بسازید.
+- کد \`worker/worker.js\` را در آن کپی کنید.
+- متغیرهای محیطی را تنظیم کنید:
+  - \`SUPABASE_URL\`
+  - \`SUPABASE_SERVICE_ROLE_KEY\`
+
+### ۳. GitHub + Cloudflare Pages
+- پوشه \`public\` را در GitHub آپلود کنید.
+- Pages را به GitHub متصل کنید (Output: \`public\`).
+- فایل \`config.js\` را با آدرس Worker خود ویرایش کنید.
+
+## اطلاعات پروژه
+- نام: ${c.siteName}
+- تماس: ${c.phone}
+- آدرس: ${c.address}
+- رنگ اصلی: ${c.primary}
+- رنگ تاکیدی: ${c.accent}
+`;
     }
   </script>
 </body>
