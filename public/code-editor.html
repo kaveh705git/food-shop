@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ویرایشگر کد پویا | Code Editor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .header h1 { font-size: 1.2rem; color: #e63946; }
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+    
+    .panel { background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden; display: flex; flex-direction: column; }
+    .panel-header { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; background: #f8f9fa; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .panel-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+    
+    .code-area { width: 100%; height: 500px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: monospace; font-size: 0.9rem; direction: ltr; text-align: left; resize: vertical; background: #1e1e1e; color: #d4d4d4; }
+    .code-area:focus { outline: none; border-color: #e63946; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-input { width: 100%; padding: 10px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
+    .form-input:focus { outline: none; border-color: #e63946; }
+    
+    .btn { padding: 12px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; width: 100%; margin-top: 10px; transition: opacity 0.2s; font-size: 0.95rem; }
+    .btn-primary { background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: #f3f4f6; color: #374151; margin-top: 5px; font-size: 0.85rem; padding: 8px; }
+    .btn-copy { background: #dbeafe; color: #2563eb; margin-top: 10px; }
+    
+    .file-upload-area { border: 2px dashed #e5e7eb; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; margin-bottom: 15px; }
+    .file-upload-area:hover { border-color: #e63946; background: #fff8f5; }
+    
+    .toast { display: none; position: fixed; bottom: 20px; left: 20px; background: #10b981; color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: 700; z-index: 1000; }
+    
+    @media (max-width: 992px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>ویرایشگر کد پویا (Dynamic Code Editor)</h1>
+    <a href="/admin/index.html" style="text-decoration: none; color: #6b7280; font-weight: 600;">بازگشت به پنل</a>
+  </header>
+
+  <div class="container">
+    <!-- ستون ورودی/خروجی کد -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span>کد اصلی (ورودی)</span>
+          <button class="btn-secondary" style="width:auto; padding:6px 12px; margin:0;" onclick="loadFromFile()">بارگذاری از فایل</button>
+        </div>
+        <div class="panel-body">
+          <textarea class="code-area" id="inputCode" placeholder="کد خود را اینجا قرار دهید..."></textarea>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-header">
+          <span>کد نهایی (خروجی)</span>
+          <button class="btn-secondary" style="width:auto; padding:6px 12px; margin:0;" onclick="copyOutput()">کپی خروجی</button>
+        </div>
+        <div class="panel-body">
+          <textarea class="code-area" id="outputCode" readonly placeholder="خروجی اینجا نمایش داده می‌شود..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ستون تنظیمات -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span>تنظیمات جایگزینی</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">متن قدیمی (جستجو)</label>
+            <input type="text" class="form-input" id="oldText" placeholder="مثلاً: فست‌فود من" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">متن جدید (جایگزین)</label>
+            <input type="text" class="form-input" id="newText" placeholder="مثلاً: برگرلند" />
+          </div>
+
+          <button class="btn btn-primary" onclick="applyChanges()">اعمال تغییرات</button>
+          
+          <hr style="margin: 20px 0; border: none; border-top: 1px dashed #e5e7eb;" />
+
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">تنظیمات پیشرفته (رنگ‌ها)</h3>
+          <div class="form-group">
+            <label class="form-label">رنگ اصلی</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="color" id="primaryColor" value="#e63946" style="width: 50px; height: 40px; border: none; border-radius: 8px;" />
+              <input type="text" class="form-input" id="primaryColorText" value="#e63946" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">رنگ تاکیدی</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="color" id="accentColor" value="#ff8c42" style="width: 50px; height: 40px; border: none; border-radius: 8px;" />
+              <input type="text" class="form-input" id="accentColorText" value="#ff8c42" />
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="applyColors()">اعمال رنگ‌ها در کد</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-header">
+          <span>راهنما</span>
+        </div>
+        <div class="panel-body" style="font-size: 0.85rem; color: #4b5563; line-height: 1.9;">
+          <p>۱. کد خود را در کادر بالا کپی کنید.</p>
+          <p>۲. متن قدیمی و جدید را وارد کنید.</p>
+          <p>۳. روی «اعمال تغییرات» کلیک کنید.</p>
+          <p>۴. خروجی را کپی کرده و در فایل خود جایگزین کنید.</p>
+          <hr style="margin: 10px 0; border: none; border-top: 1px solid #e5e7eb;" />
+          <p><strong>نکته:</strong> برای تغییر رنگ‌ها، ابتدا رنگ جدید را انتخاب کنید و سپس روی «اعمال رنگ‌ها در کد» کلیک کنید. این دکمه به دنبال کدهای HEX قبلی می‌گردد و آن‌ها را جایگزین می‌کند.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">کد در حافظه کپی شد!</div>
+
+  <script>
+    // همگام‌سازی رنگ‌ها
+    document.getElementById('primaryColor').addEventListener('input', (e) => document.getElementById('primaryColorText').value = e.target.value);
+    document.getElementById('primaryColorText').addEventListener('input', (e) => document.getElementById('primaryColor').value = e.target.value);
+    document.getElementById('accentColor').addEventListener('input', (e) => document.getElementById('accentColorText').value = e.target.value);
+    document.getElementById('accentColorText').addEventListener('input', (e) => document.getElementById('accentColor').value = e.target.value);
+
+    // تابع اعمال تغییرات متنی
+    function applyChanges() {
+      const input = document.getElementById('inputCode').value;
+      const oldText = document.getElementById('oldText').value;
+      const newText = document.getElementById('newText').value;
+      const output = document.getElementById('outputCode');
+
+      if (!input) {
+        alert('لطفاً ابتدا کد را در کادر ورودی قرار دهید.');
+        return;
+      }
+      if (!oldText) {
+        alert('لطفاً متن قدیمی را وارد کنید.');
+        return;
+      }
+
+      // جایگزینی همه موارد (با استفاده از split/join برای جلوگیری از مشکلات Regex)
+      const newCode = input.split(oldText).join(newText);
+      output.value = newCode;
+
+      if (newCode === input) {
+        alert('متن قدیمی در کد پیدا نشد!');
+      }
+    }
+
+    // تابع اعمال رنگ‌ها
+    function applyColors() {
+      const input = document.getElementById('inputCode').value;
+      const output = document.getElementById('outputCode');
+      const primary = document.getElementById('primaryColorText').value;
+      const accent = document.getElementById('accentColorText').value;
+
+      if (!input) {
+        alert('لطفاً ابتدا کد را در کادر ورودی قرار دهید.');
+        return;
+      }
+
+      // جایگزینی کدهای HEX قبلی (بر اساس مقادیر پیش‌فرض قبلی)
+      // این بخش به صورت هوشمند به دنبال کدهای HEX رایج می‌گردد
+      let newCode = input;
+      
+      // جایگزینی رنگ‌های اصلی (اگر در کد وجود داشته باشند)
+      // ما فرض می‌کنیم کد اصلی از #e63946 و #ff8c42 استفاده می‌کند
+      newCode = newCode.replace(/#e63946/gi, primary);
+      newCode = newCode.replace(/#ff8c42/gi, accent);
+      
+      // اگر رنگ‌های دیگری وجود داشت، می‌توانید اینجا اضافه کنید
+
+      output.value = newCode;
+      alert('رنگ‌ها اعمال شدند!');
+    }
+
+    // تابع کپی خروجی
+    function copyOutput() {
+      const output = document.getElementById('outputCode');
+      if (!output.value) {
+        alert('خروجی خالی است.');
+        return;
+      }
+      output.select();
+      document.execCommand('copy');
+      
+      const toast = document.getElementById('toast');
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 2000);
+    }
+
+    // تابع بارگذاری از فایل (اختیاری)
+    function loadFromFile() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.html,.css,.js,.txt';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          document.getElementById('inputCode').value = event.target.result;
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+  </script>
+</body>
+</html>
