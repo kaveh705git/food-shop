@@ -122,9 +122,9 @@ function renderCategories(categories) {
     return;
   }
 
+  // تغییر اصلی: حذف کامل اموجی و فقط نمایش نام
   grid.innerHTML = categories.map(c => `
     <a href="/menu.html?cat=${c.id}" class="category-card">
-      <div class="category-emoji">${c.emoji || '🍽️'}</div>
       <div class="category-name">${escapeHtml(c.name)}</div>
     </a>
   `).join('');
