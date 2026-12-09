@@ -68,7 +68,7 @@ function renderSidebar(categories) {
   
   const catItems = categories.map(c => `
     <li data-cat="${c.id}" class="${currentCategory === c.id ? 'active' : ''}">
-      ${c.emoji || '🍽️'} ${escapeHtml(c.name)}
+      ${escapeHtml(c.name)}
     </li>
   `).join('');
 
@@ -77,7 +77,6 @@ function renderSidebar(categories) {
     ${catItems}
   `;
 
-  // رویداد کلیک روی دسته‌بندی‌ها
   sidebar.querySelectorAll('li').forEach(li => {
     li.addEventListener('click', () => {
       sidebar.querySelectorAll('li').forEach(el => el.classList.remove('active'));
