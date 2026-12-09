@@ -27,8 +27,8 @@ const UI = {
     const outOfStock = p.is_available === false || p.stock === 0;
 
     const badges = [];
-    if (p.is_bestseller) badges.push('<span class="badge badge-bestseller">🔥 پرفروش</span>');
-    if (p.is_special) badges.push('<span class="badge badge-special">⭐ ویژه</span>');
+    if (p.is_bestseller) badges.push('<span class="badge badge-bestseller">پرفروش</span>');
+    if (p.is_special) badges.push('<span class="badge badge-special">ویژه</span>');
     if (hasDiscount) {
       const pct = Math.round((1 - p.discount_price / p.price) * 100);
       badges.push(`<span class="badge badge-discount">${pct}% تخفیف</span>`);
