@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مولد سایت فروشگاهی | پنل مدیریت</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Vazirmatn', sans-serif; background: #f8f9fa; color: #1a1a1a; }
+    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 1.2rem; color: #e63946; }
+    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; color: #374151; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-input { width: 100%; padding: 10px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: inherit; }
+    .form-input:focus { outline: none; border-color: #e63946; }
+    
+    .color-picker-wrapper { display: flex; gap: 10px; }
+    .color-picker-wrapper input[type="color"] { width: 50px; height: 42px; border: none; border-radius: 8px; cursor: pointer; }
+    
+    .btn { padding: 12px 20px; border-radius: 8px; font-family: inherit; font-weight: 700; cursor: pointer; border: none; width: 100%; margin-top: 10px; transition: opacity 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, #e63946 0%, #ff8c42 100%); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    
+    .output-area { margin-top: 20px; }
+    .output-area textarea { width: 100%; height: 400px; padding: 15px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-family: monospace; font-size: 0.85rem; direction: ltr; text-align: left; background: #1e1e1e; color: #d4d4d4; }
+    
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>مولد سایت فروشگاهی</h1>
+    <a href="/" style="text-decoration: none; color: #6b7280; font-weight: 600;">بازگشت به سایت</a>
+  </header>
+
+  <div class="container">
+    <!-- ستون تنظیمات -->
+    <div>
+      <div class="card">
+        <h2>تنظیمات برند</h2>
+        <div class="form-group">
+          <label class="form-label">نام فروشگاه</label>
+          <input type="text" class="form-input" id="siteName" value="فست‌فود من" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">شماره تماس</label>
+          <input type="text" class="form-input" id="phoneNumber" value="09121234567" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">آدرس</label>
+          <input type="text" class="form-input" id="address" value="تهران، خیابان ولیعصر" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h2>تنظیمات رنگ</h2>
+        <div class="form-group">
+          <label class="form-label">رنگ اصلی</label>
+          <div class="color-picker-wrapper">
+            <input type="color" id="primaryColorPicker" value="#e63946" />
+            <input type="text" class="form-input" id="primaryColorText" value="#e63946" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رنگ تاکیدی</label>
+          <div class="color-picker-wrapper">
+            <input type="color" id="accentColorPicker" value="#ff8c42" />
+            <input type="text" class="form-input" id="accentColorText" value="#ff8c42" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h2>دیتابیس</h2>
+        <div class="form-group">
+          <label class="form-label">آدرس Supabase (URL)</label>
+          <input type="text" class="form-input" id="supabaseUrl" placeholder="https://xxx.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">کلید Anon</label>
+          <input type="text" class="form-input" id="supabaseAnonKey" placeholder="eyJhbGci..." />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="generateCode()">تولید کدها</button>
+    </div>
+
+    <!-- ستون خروجی -->
+    <div class="card">
+      <h2>کدهای تولید شده</h2>
+      <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 10px;">کدهای زیر را در پروژه جدید خود کپی کنید.</p>
+      
+      <div class="output-area">
+        <label class="form-label">۱. فایل SQL (برای Supabase)</label>
+        <textarea id="sqlOutput" readonly></textarea>
+      </div>
+
+      <div class="output-area">
+        <label class="form-label">۲. کد Worker (برای Cloudflare)</label>
+        <textarea id="workerOutput" readonly></textarea>
+      </div>
+
+      <div class="output-area">
+        <label class="form-label">۳. فایل `config.js` (برای سایت)</label>
+        <textarea id="configOutput" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // همگام‌سازی Picker و Text
+    document.getElementById('primaryColorPicker').addEventListener('input', (e) => {
+      document.getElementById('primaryColorText').value = e.target.value;
+    });
+    document.getElementById('primaryColorText').addEventListener('input', (e) => {
+      document.getElementById('primaryColorPicker').value = e.target.value;
+    });
+    document.getElementById('accentColorPicker').addEventListener('input', (e) => {
+      document.getElementById('accentColorText').value = e.target.value;
+    });
+    document.getElementById('accentColorText').addEventListener('input', (e) => {
+      document.getElementById('accentColorPicker').value = e.target.value;
+    });
+
+    function generateCode() {
+      const siteName = document.getElementById('siteName').value.trim();
+      const phone = document.getElementById('phoneNumber').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const primary = document.getElementById('primaryColorText').value.trim();
+      const accent = document.getElementById('accentColorText').value.trim();
+      const supabaseUrl = document.getElementById('supabaseUrl').value.trim() || 'YOUR_SUPABASE_URL';
+      const supabaseAnonKey = document.getElementById('supabaseAnonKey').value.trim() || 'YOUR_SUPABASE_ANON_KEY';
+
+      // ۱. تولید کد SQL
+      const sqlCode = `
+-- کد SQL برای پروژه جدید (${siteName})
+-- این کد را در SQL Editor در Supabase اجرا کنید.
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE IF NOT EXISTS public.categories (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name TEXT NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.products (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    category_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
+    name TEXT NOT NULL,
+    description TEXT,
+    price NUMERIC(12, 0) NOT NULL,
+    discount_price NUMERIC(12, 0),
+    image_url TEXT,
+    is_available BOOLEAN DEFAULT true,
+    is_bestseller BOOLEAN DEFAULT false,
+    is_special BOOLEAN DEFAULT false,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.orders (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    tracking_code VARCHAR(20) UNIQUE NOT NULL,
+    customer_name TEXT NOT NULL,
+    customer_phone VARCHAR(15) NOT NULL,
+    customer_address TEXT NOT NULL,
+    total_amount NUMERIC(12, 0) NOT NULL,
+    status VARCHAR(30) DEFAULT 'pending',
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ... (بقیه جداول مشابه کد اصلی)
+-- اطلاعات فروشگاه
+INSERT INTO public.store_settings (store_name, phone, address) 
+VALUES ('${siteName}', '${phone}', '${address}')
+ON CONFLICT (id) DO UPDATE SET store_name = '${siteName}', phone = '${phone}', address = '${address}';
+      `;
+      document.getElementById('sqlOutput').value = sqlCode;
+
+      // ۲. تولید کد Worker (فقط بخش تنظیمات ظاهری)
+      const workerCode = `
+// فایل Worker برای ${siteName}
+// مقادیر زیر را در متغیرهای محیطی Cloudflare تنظیم کنید.
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // تنظیمات CORS
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    };
+
+    if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+    // نمونه: بازگشت اطلاعات فروشگاه
+    if (path === '/api/settings') {
+      return new Response(JSON.stringify({
+        store_name: '${siteName}',
+        phone: '${phone}',
+        address: '${address}',
+        primary_color: '${primary}',
+        accent_color: '${accent}'
+      }), { headers: corsHeaders });
+    }
+
+    return new Response(JSON.stringify({ message: 'API for ${siteName}' }), { headers: corsHeaders });
+  }
+};
+      `;
+      document.getElementById('workerOutput').value = workerCode;
+
+      // ۳. تولید فایل config.js
+      const configCode = `
+// فایل config.js برای ${siteName}
+window.APP_CONFIG = {
+  API_BASE: 'https://api.your-domain.com', // آدرس Worker خود را وارد کنید
+  SUPABASE_URL: '${supabaseUrl}',
+  SUPABASE_ANON_KEY: '${supabaseAnonKey}',
+  BRAND_NAME: '${siteName}',
+  PRIMARY_COLOR: '${primary}',
+  ACCENT_COLOR: '${accent}',
+  PHONE: '${phone}',
+  ADDRESS: '${address}',
+  CURRENCY: 'تومان',
+};
+      `;
+      document.getElementById('configOutput').value = configCode;
+    }
+  </script>
+</body>
+</html>
